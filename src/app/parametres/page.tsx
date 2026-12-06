@@ -1,0 +1,279 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Download, Heart, HardDrive, Plus, Smartphone, Trash2, Upload } from "lucide-react";
+import { useAnneeCible } from "@/components/app-provider";
+import { Bouton, Card, Chargement, Champ, Pastille, classeSaisie } from "@/components/ui";
+import { ajouterCitation, basculerFavori, supprimerCitation } from "@/lib/actions";
+import { type Sauvegarde, exporterDonnees, importerDonnees, lireSauvegarde, nomFichierSauvegarde } from "@/lib/backup";
+import { dateCourte } from "@/lib/dates";
+import { REGLAGES, ecrireReglage, getDb } from "@/lib/db";
+import { useCitationsPerso, useFavoris, useReglage } from "@/lib/hooks";
+import { CITATIONS_INTEGREES, LIBELLE_CATEGORIE, citationsDepuisPerso } from "@/lib/quotes";
+import { CATEGORIES_CITATION, type CategorieCitation } from "@/lib/schemas";
+import { compteurAnnee } from "@/lib/year";
+
+export default function Parametres() {
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">Paramètres</h1>
+        <p className="text-sm text-muted">Tes données restent sur cet appareil. Pense à exporter une sauvegarde régulièrement.</p>
+      </header>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <SectionSauvegarde />
+        <div className="flex flex-col gap-5">
+          <SectionAnnee />
+          <SectionStockage />
+          <SectionInstallation />
+        </div>
+      </div>
+      <SectionCitations />
+    </div>
+  );
+}
+
+function SectionSauvegarde() {
+  const dernier = useReglage<string>(REGLAGES.dernierExport);
+  const fichier = useRef<HTMLInputElement>(null);
+  const [lu, setLu] = useState<{ sauvegarde: Sauvegarde; resume: Record<string, number>; nom: string } | null>(null);
+  const [message, setMessage] = useState<{ ton: "succes" | "danger"; texte: string } | null>(null);
+
+  const exporter = async () => {
+    const db = getDb();
+    const s = await exporterDonnees(db);
+    const blob = new Blob([JSON.stringify(s, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nomFichierSauvegarde();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await ecrireReglage(db, REGLAGES.dernierExport, new Date().toISOString());
+    setMessage({ ton: "succes", texte: "Sauvegarde exportée. Garde ce fichier en lieu sûr (cloud, clé USB…)." });
+  };
+
+  const choisir = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setMessage(null);
+    setLu(null);
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    const r = lireSauvegarde(await f.text());
+    if (!r.ok) setMessage({ ton: "danger", texte: r.erreur });
+    else setLu({ sauvegarde: r.sauvegarde, resume: r.resume, nom: f.name });
+  };
+
+  const restaurer = async () => {
+    if (!lu) return;
+    try {
+      await importerDonnees(getDb(), lu.sauvegarde);
+      setLu(null);
+      setMessage({ ton: "succes", texte: "Données restaurées." });
+    } catch {
+      setMessage({ ton: "danger", texte: "La restauration a échoué. Tes données actuelles n'ont pas été modifiées." });
+    }
+  };
+
+  return (
+    <Card titre="Sauvegarde">
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-muted">
+          Dernière sauvegarde :{" "}
+          <span className="text-fg">{dernier?.valeur ? dateCourte(new Date(dernier.valeur)) : "jamais"}</span>
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Bouton variante="primaire" onClick={exporter}>
+            <Download className="size-4" /> Exporter mes données
+          </Bouton>
+          <Bouton onClick={() => fichier.current?.click()}>
+            <Upload className="size-4" /> Importer une sauvegarde
+          </Bouton>
+          <input ref={fichier} type="file" accept="application/json,.json" className="hidden" onChange={choisir} data-testid="import-fichier" />
+        </div>
+        {lu && (
+          <div className="flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4">
+            <p className="text-sm">
+              <span className="font-medium">{lu.nom}</span> — exporté le {dateCourte(new Date(lu.sauvegarde.exporteLe))}
+            </p>
+            <p className="text-sm text-muted">
+              Contient : {Object.entries(lu.resume).map(([k, n]) => `${n} ${k}`).join(", ")}.
+            </p>
+            <p className="text-sm text-warning">L&apos;import remplace toutes les données actuelles de cet appareil.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Bouton onClick={() => setLu(null)}>Annuler</Bouton>
+              <Bouton variante="primaire" onClick={restaurer}>Remplacer mes données</Bouton>
+            </div>
+          </div>
+        )}
+        {message && (
+          <p role="status" className={message.ton === "succes" ? "text-sm text-success" : "text-sm text-danger"}>
+            {message.texte}
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function SectionAnnee() {
+  const annee = useAnneeCible();
+  return <FormAnnee key={annee} annee={annee} />;
+}
+
+function FormAnnee({ annee }: { annee: number }) {
+  const [v, setV] = useState<string>(String(annee));
+  const c = compteurAnnee(new Date(), annee);
+  const valide = /^\d{4}$/.test(v) && Number(v) >= 2026 && Number(v) <= 2100;
+  return (
+    <Card titre="Année cible">
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (valide) await ecrireReglage(getDb(), REGLAGES.anneeCible, Number(v));
+        }}
+      >
+        <p className="text-sm text-muted">
+          Le compteur de « Mon Jour » suit cette année.{" "}
+          {c.phase === "apres" && "Ton année est terminée : choisis la suivante pour repartir."}
+        </p>
+        <div className="flex gap-2">
+          <input className={classeSaisie} inputMode="numeric" value={v} onChange={(e) => setV(e.target.value)} aria-label="Année cible" maxLength={4} />
+          <Bouton type="submit" disabled={!valide || Number(v) === annee}>Enregistrer</Bouton>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+function SectionStockage() {
+  const [persistant, setPersistant] = useState<boolean | null>(null);
+  useEffect(() => {
+    navigator.storage?.persisted?.().then(setPersistant).catch(() => setPersistant(null));
+  }, []);
+  const demander = async () => {
+    const ok = await navigator.storage?.persist?.();
+    setPersistant(!!ok);
+  };
+  return (
+    <Card titre="Stockage sur cet appareil">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2 text-sm">
+          <HardDrive className="size-4 text-muted" />
+          {persistant === null ? "Vérification…" : persistant ? <Pastille ton="succes">Protégé</Pastille> : <Pastille ton="attention">Non protégé</Pastille>}
+        </div>
+        <p className="text-sm text-muted">
+          {persistant
+            ? "Le navigateur ne supprimera pas tes données pour libérer de la place."
+            : "Le navigateur pourrait effacer les données s'il manque de place. Installe l'app sur l'écran d'accueil et garde des sauvegardes."}
+        </p>
+        {persistant === false && <Bouton onClick={demander}>Demander la protection</Bouton>}
+      </div>
+    </Card>
+  );
+}
+
+function SectionInstallation() {
+  return (
+    <Card titre="Installer l'app">
+      <div className="flex gap-3 text-sm text-muted">
+        <Smartphone className="mt-0.5 size-4 shrink-0" />
+        <div className="flex flex-col gap-2">
+          <p>
+            <span className="text-fg">iPhone :</span> ouvre l&apos;app dans Safari, touche Partager puis « Sur l&apos;écran d&apos;accueil ».
+          </p>
+          <p>
+            <span className="text-fg">PC / Mac :</span> dans Chrome ou Edge, clique sur l&apos;icône d&apos;installation dans la barre d&apos;adresse.
+          </p>
+          <p className="text-xs text-subtle">L&apos;installation sur iPhone demande une adresse en ligne (https). Ce sera l&apos;étape « mise en ligne ».</p>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function SectionCitations() {
+  const perso = useCitationsPerso();
+  const favoris = useFavoris();
+  const [texte, setTexte] = useState("");
+  const [cat, setCat] = useState<CategorieCitation>("motivation");
+  const [erreur, setErreur] = useState<string | null>(null);
+  if (!perso || !favoris) return <Card titre="Phrases du jour"><Chargement /></Card>;
+
+  const toutes = [...CITATIONS_INTEGREES, ...citationsDepuisPerso(perso)];
+  const listeFavoris = toutes.filter((c) => favoris.has(c.id));
+
+  const ajouter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErreur(null);
+    try {
+      await ajouterCitation(getDb(), texte, cat);
+      setTexte("");
+    } catch {
+      setErreur("La phrase doit faire entre 3 et 300 caractères.");
+    }
+  };
+
+  return (
+    <Card titre="Phrases du jour">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
+          <form onSubmit={ajouter} className="flex flex-col gap-3">
+            <Champ label="Ajouter ma propre phrase">
+              {(id) => <textarea id={id} className={`${classeSaisie} min-h-20`} value={texte} onChange={(e) => setTexte(e.target.value)} maxLength={300} placeholder="Ex. : Chaque séance compte." />}
+            </Champ>
+            <div className="flex gap-2">
+              <select className={classeSaisie} value={cat} onChange={(e) => setCat(e.target.value as CategorieCitation)} aria-label="Thème">
+                {CATEGORIES_CITATION.map((c) => (
+                  <option key={c} value={c}>{LIBELLE_CATEGORIE[c]}</option>
+                ))}
+              </select>
+              <Bouton type="submit" variante="primaire" disabled={texte.trim().length < 3}>
+                <Plus className="size-4" /> Ajouter
+              </Bouton>
+            </div>
+            {erreur && <p className="text-sm text-danger">{erreur}</p>}
+          </form>
+          <div>
+            <p className="mb-2 text-sm font-medium">Mes phrases ({perso.length})</p>
+            {perso.length === 0 ? (
+              <p className="text-sm text-muted">Aucune pour l&apos;instant. Elles s&apos;ajouteront à la rotation quotidienne.</p>
+            ) : (
+              <ul className="flex flex-col gap-1.5">
+                {perso.map((q) => (
+                  <li key={q.id} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-1">
+                    <span className="flex-1 text-sm">{q.texte}</span>
+                    <Pastille>{LIBELLE_CATEGORIE[q.categorie]}</Pastille>
+                    <button type="button" onClick={() => supprimerCitation(getDb(), q.id)} aria-label="Supprimer la phrase" className="flex size-11 items-center justify-center text-subtle hover:text-danger">
+                      <Trash2 className="size-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-medium">Mes favoris ({listeFavoris.length})</p>
+          {listeFavoris.length === 0 ? (
+            <p className="text-sm text-muted">Touche le cœur sur la phrase du jour pour la garder ici.</p>
+          ) : (
+            <ul className="flex flex-col gap-1.5">
+              {listeFavoris.map((q) => (
+                <li key={q.id} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-1">
+                  <span className="flex-1 text-sm">{q.texte.replace(/\{\w+\}/g, "…")}</span>
+                  <button type="button" onClick={() => basculerFavori(getDb(), q.id)} aria-label="Retirer des favoris" className="flex size-11 items-center justify-center">
+                    <Heart className="size-4 fill-danger text-danger" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}

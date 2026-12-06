@@ -1,3 +1,20 @@
+# Level Up 2027 — règles du projet
+
+Application personnelle de progression (PWA « local d'abord »). Propriétaire : Lucas, débutant en programmation : expliquer simplement, en français.
+
+## Architecture
+- Next.js (App Router) en **export statique** (`output: "export"`) : aucun serveur, hébergeable gratuitement partout. Pas de Server Actions, cookies, rewrites, ni services propres à Vercel (KV, Blob, Postgres, Edge Config, Cron, Analytics).
+- Données : **une seule base locale** IndexedDB via Dexie (`src/lib/db.ts`). Chaque table a `id` + `updatedAt` ; les suppressions laissent une trace dans `tombstones` (future synchro Supabase gratuite).
+- Toute modification passe par les **actions centralisées** de `src/lib/actions.ts` (validées par Zod, `src/lib/schemas.ts`). L'interface ne modifie jamais la base directement.
+- Calculs purs et testés dans `src/lib/` (dates, compteur annuel, objectifs, citations, coach). Les fonctions de date prennent `now` en paramètre.
+- Hors ligne : `scripts/build-sw.mjs` génère `out/sw.js` après le build.
+
+## Design
+Tokens DARK PREMIUM dans `src/app/globals.css` (`bg-fond`, `bg-surface`, `bg-card`, `text-fg`, `text-muted`, `border-line`, `primary`, `success`, `warning`, `danger`). Jamais de couleur en dur. Cibles tactiles ≥ 44 px. Vérifier 375 px et 1280 px.
+
+## Vérification
+`npm run verifier` = types + lint + tests unitaires (Vitest) + build + tests de parcours (Playwright, mobile et ordinateur, mode avion inclus). Un bug corrigé = un test. Ne jamais désactiver un test.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
