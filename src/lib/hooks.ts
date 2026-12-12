@@ -70,3 +70,30 @@ export function useNotesJournal() {
 export function useJours() {
   return useLiveQuery(() => getDb().days.toArray(), []);
 }
+
+// ── Phase 3 ──────────────────────────────────────────────────────────────────
+
+/** Toutes les données d'argent en une lecture (les écrans filtrent perso / pro). */
+export function useFinances() {
+  return useLiveQuery(async () => {
+    const db = getDb();
+    const [transactions, charges, budgets, alertes, epargnes, versements, achats] = await Promise.all([
+      db.transactions.orderBy("date").reverse().toArray(),
+      db.charges.toArray(),
+      db.budgets.toArray(),
+      db.alertes.toArray(),
+      db.epargnes.toArray(),
+      db.versements.orderBy("date").reverse().toArray(),
+      db.achats.toArray(),
+    ]);
+    return { transactions, charges, budgets, alertes, epargnes, versements, achats };
+  }, []);
+}
+
+export function useDressing() {
+  return useLiveQuery(async () => ({ vetements: await getDb().vetements.toArray(), tenues: await getDb().tenues.toArray() }), []);
+}
+
+export function useVie() {
+  return useLiveQuery(() => getDb().vie.toArray(), []);
+}

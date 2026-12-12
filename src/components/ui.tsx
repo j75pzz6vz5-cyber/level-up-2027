@@ -62,7 +62,17 @@ export function Bouton({
   );
 }
 
-export function BarreProgression({ valeur, className, label }: { valeur: number | null; className?: string; label?: string }) {
+export function BarreProgression({
+  valeur,
+  className,
+  label,
+  ton,
+}: {
+  valeur: number | null;
+  className?: string;
+  label?: string;
+  ton?: "attention" | "danger";
+}) {
   const pct = valeur === null ? 0 : Math.round(valeur * 100);
   return (
     <div
@@ -74,7 +84,10 @@ export function BarreProgression({ valeur, className, label }: { valeur: number 
       className={cx("h-1.5 w-full overflow-hidden rounded-full bg-line", className)}
     >
       <div
-        className={cx("h-full rounded-full transition-[width] duration-300", valeur !== null && valeur >= 1 ? "bg-success" : "bg-primary")}
+        className={cx(
+          "h-full rounded-full transition-[width] duration-300",
+          ton === "danger" ? "bg-danger" : ton === "attention" ? "bg-warning" : valeur !== null && valeur >= 1 ? "bg-success" : "bg-primary",
+        )}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -231,6 +244,49 @@ export function Chargement({ texte = "Chargement…" }: { texte?: string }) {
     <div className="flex items-center gap-3 py-6 text-sm text-muted" role="status">
       <span className="size-4 animate-spin rounded-full border-2 border-line border-t-primary" />
       {texte}
+    </div>
+  );
+}
+
+/** Choix exclusif sous forme de boutons (perso / pro, dépense / revenu…). */
+export function Choix<T extends string>({
+  options,
+  valeur,
+  onChange,
+  label,
+}: {
+  options: { v: T; label: string }[];
+  valeur: T;
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-xl border border-line bg-surface p-1">
+      {options.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          role="radio"
+          aria-checked={valeur === o.v}
+          onClick={() => onChange(o.v)}
+          className={cx(
+            "min-h-9 rounded-lg px-3 text-sm font-medium transition-colors",
+            valeur === o.v ? "bg-primary text-white" : "text-muted hover:text-fg",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Champ de montant en euros (saisie libre « 12,50 »), renvoie le texte. */
+export function SaisieMontant({ id, valeur, onChange, placeholder = "0,00" }: { id: string; valeur: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <div className="relative">
+      <input id={id} inputMode="decimal" autoComplete="off" className={cx(classeSaisie, "pr-8")} value={valeur} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted">€</span>
     </div>
   );
 }

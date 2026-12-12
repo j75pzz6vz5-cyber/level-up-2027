@@ -42,19 +42,19 @@ export const ESPACES: Espace[] = [
     contenu: ["Prospects et clients ClairetNet'Eco43", "Devis et prestations", "Chiffre d'affaires signé, facturé, encaissé"],
   },
   {
-    slug: "finances", href: "/finances/", nom: "Finances", court: "Finances", icone: Wallet, pret: false, phase: 3,
+    slug: "finances", href: "/finances/", nom: "Finances", court: "Finances", icone: Wallet, pret: true, phase: 3,
     contenu: ["Revenus, dépenses et charges fixes", "Budgets avec alertes 70 / 90 / 100 %", "Objectifs d'épargne (prévu et réel)"],
   },
   {
-    slug: "achats", href: "/achats/", nom: "Mes Achats", court: "Achats", icone: ShoppingBag, pret: false, phase: 3,
+    slug: "achats", href: "/achats/", nom: "Mes Achats", court: "Achats", icone: ShoppingBag, pret: true, phase: 3,
     contenu: ["Liste d'achats", "Planification sur plusieurs mois", "Lien avec ton épargne"],
   },
   {
-    slug: "style", href: "/style/", nom: "Style & Dressing", court: "Style", icone: Shirt, pret: false, phase: 3,
+    slug: "style", href: "/style/", nom: "Style & Dressing", court: "Style", icone: Shirt, pret: true, phase: 3,
     contenu: ["Ton dressing", "Vêtements manquants", "Tenues et inspirations", "Budget vestimentaire"],
   },
   {
-    slug: "vie", href: "/vie/", nom: "Vie personnelle", court: "Vie perso", icone: Heart, pret: false, phase: 3,
+    slug: "vie", href: "/vie/", nom: "Vie personnelle", court: "Vie perso", icone: Heart, pret: true, phase: 3,
     contenu: ["Voyages et expériences", "Liste de choses à faire", "Relations et souvenirs"],
   },
   {

@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
-  Day, Domain, Equipment, Favorite, Goal, Habit, HabitLog, JournalEntry, Programme, Quote, Setting, Step, Tombstone, Workout, XpEvent,
+  Achat, Alerte, Budget, ChargeFixe, Day, Domain, Epargne, Equipment, Favorite, Goal, Habit, HabitLog, JournalEntry, Programme, Quote,
+  Setting, Step, Tenue, Tombstone, Transaction, Versement, Vetement, VieItem, Workout, XpEvent,
 } from "./schemas";
 
 /**
@@ -26,6 +27,16 @@ export class LevelUpDB extends Dexie {
   programmes!: EntityTable<Programme, "id">;
   workouts!: EntityTable<Workout, "id">;
   journal!: EntityTable<JournalEntry, "id">;
+  transactions!: EntityTable<Transaction, "id">;
+  charges!: EntityTable<ChargeFixe, "id">;
+  budgets!: EntityTable<Budget, "id">;
+  alertes!: EntityTable<Alerte, "id">;
+  epargnes!: EntityTable<Epargne, "id">;
+  versements!: EntityTable<Versement, "id">;
+  achats!: EntityTable<Achat, "id">;
+  vetements!: EntityTable<Vetement, "id">;
+  tenues!: EntityTable<Tenue, "id">;
+  vie!: EntityTable<VieItem, "id">;
 
   constructor(nom = "level-up-2027") {
     super(nom);
@@ -49,6 +60,19 @@ export class LevelUpDB extends Dexie {
       workouts: "id, date, type, statut",
       journal: "id, date",
     });
+    // Phase 3 : finances (perso/pro), épargne, achats, dressing, vie perso.
+    this.version(3).stores({
+      transactions: "id, date, espace, categorie",
+      charges: "id, espace",
+      budgets: "id, espace",
+      alertes: "id, mois, vue",
+      epargnes: "id, statut",
+      versements: "id, epargneId, date",
+      achats: "id, statut",
+      vetements: "id, type",
+      tenues: "id",
+      vie: "id, type, date",
+    });
   }
 }
 
@@ -69,6 +93,16 @@ export const TABLES = [
   "programmes",
   "workouts",
   "journal",
+  "transactions",
+  "charges",
+  "budgets",
+  "alertes",
+  "epargnes",
+  "versements",
+  "achats",
+  "vetements",
+  "tenues",
+  "vie",
 ] as const;
 export type NomTable = (typeof TABLES)[number];
 

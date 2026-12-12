@@ -279,3 +279,158 @@ export const JournalEntrySchema = z.object({
   updatedAt: iso,
 });
 export type JournalEntry = z.infer<typeof JournalEntrySchema>;
+
+// ── Phase 3 : finances, achats, style, vie personnelle ──────────────────────
+// Montants TOUJOURS en centimes (entiers). Perso et pro jamais mélangés.
+
+const cleMoisSchema = z.string().regex(/^\d{4}-\d{2}$/, "Mois attendu au format AAAA-MM");
+const centimes = z.number().int().min(0).max(100_000_000);
+
+export const ESPACES_FINANCE = ["perso", "pro"] as const;
+export const EspaceFinance = z.enum(ESPACES_FINANCE);
+export type EspaceFinance = z.infer<typeof EspaceFinance>;
+
+export const CATEGORIES_DEPENSE = [
+  "essence", "alimentation", "restaurants", "shopping", "vetements", "logement", "assurance", "transport",
+  "sante", "loisirs", "voyages", "abonnements", "materiel_pro", "produits_pro", "autres",
+] as const;
+export const CATEGORIES_REVENU = ["salaire", "revenus_pro", "autres_revenus", "exceptionnel"] as const;
+export const CATEGORIES = [...CATEGORIES_DEPENSE, ...CATEGORIES_REVENU] as const;
+export const Categorie = z.enum(CATEGORIES);
+export type Categorie = z.infer<typeof Categorie>;
+
+export const TransactionSchema = z.object({
+  id: z.string().min(1),
+  espace: EspaceFinance,
+  sens: z.enum(["revenu", "depense"]),
+  montant: centimes.min(1, "Le montant doit être supérieur à 0"),
+  date: cleJour,
+  categorie: Categorie,
+  libelle: z.string().trim().min(1, "Indique un libellé").max(120),
+  moyen: z.enum(["carte", "especes", "virement", "prelevement", "autre"]).default("carte"),
+  note: z.string().max(500).default(""),
+  /** Charge fixe d'origine (paiement marqué depuis la liste des charges). */
+  chargeId: z.string().nullable().default(null),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Transaction = z.infer<typeof TransactionSchema>;
+
+export const ChargeFixeSchema = z.object({
+  id: z.string().min(1),
+  espace: EspaceFinance,
+  libelle: z.string().trim().min(1, "Indique un libellé").max(80),
+  montant: centimes.min(1, "Le montant doit être supérieur à 0"),
+  categorie: Categorie,
+  jourDuMois: z.number().int().min(1).max(31),
+  actif: z.boolean(),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type ChargeFixe = z.infer<typeof ChargeFixeSchema>;
+
+export const BudgetSchema = z.object({
+  id: z.string().min(1), // `${espace}:${categorie}`
+  espace: EspaceFinance,
+  categorie: Categorie,
+  plafond: centimes.min(1, "Le budget doit être supérieur à 0"),
+  updatedAt: iso,
+});
+export type Budget = z.infer<typeof BudgetSchema>;
+
+/** Alerte de budget : une seule par seuil, par budget et par mois (id stable). */
+export const AlerteSchema = z.object({
+  id: z.string().min(1), // `budget:${budgetId}:${mois}:${seuil}`
+  type: z.literal("budget"),
+  budgetId: z.string().min(1),
+  mois: cleMoisSchema,
+  seuil: z.union([z.literal(70), z.literal(90), z.literal(100)]),
+  vue: z.boolean(),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Alerte = z.infer<typeof AlerteSchema>;
+
+export const EpargneSchema = z.object({
+  id: z.string().min(1),
+  nom: z.string().trim().min(1, "Donne un nom à ton objectif").max(80),
+  budgetTotal: centimes.min(1, "Le montant visé doit être supérieur à 0"),
+  montantInitial: centimes.default(0),
+  epargneMensuellePrevue: centimes.default(0),
+  dateLimite: cleJour.nullable().default(null),
+  goalId: z.string().nullable().default(null),
+  statut: z.enum(["actif", "atteint", "archive"]),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Epargne = z.infer<typeof EpargneSchema>;
+
+export const VersementSchema = z.object({
+  id: z.string().min(1),
+  epargneId: z.string().min(1),
+  date: cleJour,
+  /** Négatif = retrait. */
+  montant: z.number().int().min(-100_000_000).max(100_000_000).refine((v) => v !== 0, "Le montant ne peut pas être 0"),
+  note: z.string().max(200).default(""),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Versement = z.infer<typeof VersementSchema>;
+
+export const AchatSchema = z.object({
+  id: z.string().min(1),
+  nom: z.string().trim().min(1, "Donne un nom à l'article").max(100),
+  prix: centimes.min(1, "Indique un prix estimé"),
+  prixMax: centimes.nullable().default(null),
+  priorite: z.number().int().min(1).max(3), // 1 = indispensable, 3 = envie
+  categorie: Categorie.default("shopping"),
+  dateSouhaitee: cleMoisSchema.nullable().default(null),
+  moisPrevu: cleMoisSchema.nullable().default(null),
+  statut: z.enum(["envie", "planifie", "achete", "abandonne"]),
+  note: z.string().max(500).default(""),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Achat = z.infer<typeof AchatSchema>;
+
+export const TYPES_VETEMENT = ["haut", "bas", "chaussures", "veste", "sport", "accessoire"] as const;
+export const VetementSchema = z.object({
+  id: z.string().min(1),
+  nom: z.string().trim().min(1, "Donne un nom").max(80),
+  type: z.enum(TYPES_VETEMENT),
+  couleur: z.string().max(30).default(""),
+  statut: z.enum(["possede", "manquant"]),
+  prix: centimes.nullable().default(null),
+  note: z.string().max(300).default(""),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Vetement = z.infer<typeof VetementSchema>;
+
+export const TenueSchema = z.object({
+  id: z.string().min(1),
+  nom: z.string().trim().min(1, "Donne un nom à la tenue").max(80),
+  occasion: z.string().max(60).default(""),
+  vetementIds: z.array(z.string()).default([]),
+  note: z.string().max(300).default(""),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Tenue = z.infer<typeof TenueSchema>;
+
+export const TYPES_VIE = ["voyage", "experience", "bucket", "relation", "souvenir"] as const;
+export const VieItemSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(TYPES_VIE),
+  titre: z.string().trim().min(1, "Donne un titre").max(120),
+  date: cleJour.nullable().default(null),
+  lieu: z.string().max(80).default(""),
+  budget: centimes.nullable().default(null),
+  statut: z.enum(["idee", "prevu", "fait"]),
+  /** Relations : prendre des nouvelles tous les N jours. */
+  frequenceJours: z.number().int().min(1).max(365).nullable().default(null),
+  note: z.string().max(2000).default(""),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type VieItem = z.infer<typeof VieItemSchema>;

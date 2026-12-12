@@ -8,17 +8,20 @@ Application web installable (PWA), **gratuite**, qui marche **sans internet** : 
 **https://j75pzz6vz5-cyber.github.io/level-up-2027/** — mise à jour automatiquement à chaque modification (GitHub Pages, gratuit).
 Sur iPhone : ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
 
-## État : Phase 2 (XP, sport, habitudes)
+## État : Phase 3 (finances, achats, style, vie perso)
 
 | Fonctionne | Pas encore |
 |---|---|
-| Mon Jour : compteur 2027, phrase du jour, priorités, séance du jour, habitudes, missions, prochains événements | Finances, achats, style (phase 3) |
-| Objectifs : 4 domaines préchargés, étapes, progression, rythme | Assistant vocal (phase 4) |
-| XP : journal des gains, anti-doublon, plafonds par jour, barème réglable, niveaux par domaine, badges | Business ClairetNet'Eco43 (phase 5) |
-| Sport : matériel activable, 40 exercices, générateur de programme, suivi série par série, conseils de progression | Illustrations des exercices |
-| Course et activités, plan trail 15 km progressif | Synchro iPhone ↔ PC (Supabase gratuit) |
-| Habitudes (jour de repos ≠ échec, séries), planning de la semaine, journal libre | |
-| Sauvegarde JSON, mode hors ligne | |
+| Mon Jour : compteur 2027, phrase du jour, priorités, séance du jour, habitudes, missions, prochains événements | Assistant vocal (phase 4) |
+| Objectifs : 4 domaines préchargés, étapes, progression, rythme | Business ClairetNet'Eco43 (phase 5) |
+| XP : journal des gains, anti-doublon, plafonds par jour, barème réglable, niveaux par domaine, badges | Connexion bancaire, Facebook (phase 6, demande tes comptes) |
+| Sport : matériel activable, 40 exercices, générateur de programme, suivi série par série, plan trail 15 km | Synchro iPhone ↔ PC (Supabase gratuit) |
+| Habitudes, planning de la semaine, journal libre | Illustrations des exercices |
+| Finances perso / pro séparées : revenus, dépenses, charges fixes, budgets avec alertes 70/90/100 %, doublons détectés | |
+| Épargne : restant, mois nécessaires, date prévue, effort à faire ; seuls les versements réels comptent | |
+| Mes Achats : mois proposé et expliqué (20 % gardés pour les imprévus), accepté par toi | |
+| Style & Dressing (pièces, manquants → achats, tenues), Vie perso (voyages, expériences, relations, souvenirs) | |
+| Sauvegarde JSON (format 3, anciennes sauvegardes acceptées), mode hors ligne | |
 
 ## Lancer l'app sur ton ordinateur (pas à pas)
 

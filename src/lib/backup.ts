@@ -16,13 +16,15 @@ import {
   TombstoneSchema,
   WorkoutSchema,
   XpEventSchema,
+  AchatSchema, AlerteSchema, BudgetSchema, ChargeFixeSchema, EpargneSchema, TenueSchema, TransactionSchema,
+  VersementSchema, VetementSchema, VieItemSchema,
 } from "./schemas";
 
 /**
  * Sauvegarde : export de TOUTES les données dans un fichier JSON lisible,
  * et import qui vérifie le fichier avant de remplacer quoi que ce soit.
  */
-export const FORMAT_SAUVEGARDE = 2;
+export const FORMAT_SAUVEGARDE = 3;
 
 export const SauvegardeSchema = z.object({
   app: z.literal("level-up-2027"),
@@ -45,6 +47,17 @@ export const SauvegardeSchema = z.object({
     programmes: z.array(ProgrammeSchema).default([]),
     workouts: z.array(WorkoutSchema).default([]),
     journal: z.array(JournalEntrySchema).default([]),
+    // Phase 3 (absent des sauvegardes de format 1 et 2)
+    transactions: z.array(TransactionSchema).default([]),
+    charges: z.array(ChargeFixeSchema).default([]),
+    budgets: z.array(BudgetSchema).default([]),
+    alertes: z.array(AlerteSchema).default([]),
+    epargnes: z.array(EpargneSchema).default([]),
+    versements: z.array(VersementSchema).default([]),
+    achats: z.array(AchatSchema).default([]),
+    vetements: z.array(VetementSchema).default([]),
+    tenues: z.array(TenueSchema).default([]),
+    vie: z.array(VieItemSchema).default([]),
   }),
 });
 export type Sauvegarde = z.infer<typeof SauvegardeSchema>;
@@ -94,6 +107,9 @@ export function lireSauvegarde(texte: string): ResultatLecture {
       habitudes: d.habits.length,
       séances: d.workouts.length,
       "gains d'XP": d.xpEvents.length,
+      opérations: d.transactions.length,
+      "objectifs d'épargne": d.epargnes.length,
+      achats: d.achats.length,
     },
   };
 }
