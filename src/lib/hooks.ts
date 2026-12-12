@@ -113,3 +113,9 @@ export function useBusiness() {
     return { prospects, devis, contenus };
   }, []);
 }
+
+// ── Phase 7 ──────────────────────────────────────────────────────────────────
+
+export function useReponsesCoach() {
+  return useLiveQuery(() => getDb().coach.toArray(), []);
+}

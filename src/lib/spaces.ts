@@ -1,5 +1,6 @@
 import {
   Bot,
+  BarChart3,
   BookOpen,
   Briefcase,
   CalendarDays,
@@ -16,7 +17,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-/** Les 14 espaces de l'application (cahier des charges, section 4). */
+/** Les espaces de l'application (cahier des charges, section 4) + Bilans. */
 export interface Espace {
   slug: string;
   href: string;
@@ -65,6 +66,7 @@ export const ESPACES: Espace[] = [
     slug: "planning", href: "/planning/", nom: "Planning", court: "Planning", icone: CalendarDays, pret: true, phase: 2,
     contenu: ["Semaine et mois", "Séances, événements et échéances au même endroit"],
   },
+  { slug: "bilans", href: "/bilans/", nom: "Bilans", court: "Bilans", icone: BarChart3, pret: true, phase: 7, contenu: [] },
   { slug: "journal", href: "/journal/", nom: "Journal", court: "Journal", icone: BookOpen, pret: true, phase: 1, contenu: [] },
   {
     slug: "challenges", href: "/challenges/", nom: "Challenges & XP", court: "XP", icone: Trophy, pret: true, phase: 2,

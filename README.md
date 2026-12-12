@@ -8,12 +8,12 @@ Application web installable (PWA), **gratuite**, qui marche **sans internet** : 
 **https://j75pzz6vz5-cyber.github.io/level-up-2027/** — mise à jour automatiquement à chaque modification (GitHub Pages, gratuit).
 Sur iPhone : ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
 
-## État : Phase 5 (business)
+## État : Phase 7 (coach et bilans)
 
 | Fonctionne | Pas encore |
 |---|---|
 | Mon Jour : compteur 2027, phrase du jour, priorités, séance du jour, habitudes, missions, prochains événements | Notifications quand l'app est fermée (avec la synchro) |
-| Objectifs : 4 domaines préchargés, étapes, progression, rythme | Coach proactif et bilans (phase 7) |
+| Objectifs : 4 domaines préchargés, étapes, progression, rythme | |
 | XP : journal des gains, anti-doublon, plafonds par jour, barème réglable, niveaux par domaine, badges | Connexion bancaire, Facebook (phase 6, demande tes comptes) |
 | Sport : matériel activable, 40 exercices, générateur de programme, suivi série par série, plan trail 15 km | Synchro iPhone ↔ PC (Supabase gratuit) |
 | Habitudes, planning de la semaine, journal libre | Illustrations des exercices |
@@ -23,7 +23,8 @@ Sur iPhone : ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
 | Style & Dressing (pièces, manquants → achats, tenues), Vie perso (voyages, expériences, relations, souvenirs) | |
 | Assistant : phrases en français (dépense, revenu, épargne, course, activité, habitude, note, achat, priorité, questions), confirmation avant d'agir, dictée si le navigateur la permet, historique | |
 | Business ClairetNet'Eco43 : prospects (10 statuts, historique), réponse proposée à copier, devis ligne par ligne, CA signé / facturé / encaissé, objectif 1 000 € relié à l'encaissé, relances, idées de vidéos ; rien n'est envoyé ni publié par l'app | |
-| Sauvegarde JSON (format 5, anciennes sauvegardes acceptées), mode hors ligne | |
+| Coach proactif sur Mon Jour (activité délaissée, course, budgets, épargne du mois, achats prévus, relations, business) avec réponses mémorisées ; bilans semaine / mois / année comparés | |
+| Sauvegarde JSON (format 6, anciennes sauvegardes acceptées), mode hors ligne | |
 
 ## Lancer l'app sur ton ordinateur (pas à pas)
 

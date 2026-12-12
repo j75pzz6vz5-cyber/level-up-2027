@@ -13,6 +13,7 @@ import { CITATIONS_INTEGREES, LIBELLE_CATEGORIE, citationsDepuisPerso } from "@/
 import { CATEGORIES_CITATION, type CategorieCitation } from "@/lib/schemas";
 import { compteurAnnee } from "@/lib/year";
 import { avecBase } from "@/lib/base-path";
+import { reinitialiserCoach } from "@/lib/actions-coach";
 import { enregistrerBareme } from "@/lib/actions-sport";
 import { BAREME_DEFAUT, type Bareme, fusionnerBareme } from "@/lib/xp";
 import { TYPES_XP } from "@/lib/schemas";
@@ -31,6 +32,7 @@ export default function Parametres() {
           <SectionStockage />
           <SectionInstallation />
           <SectionNotifications />
+          <SectionCoach />
         </div>
       </div>
       <SectionCitations />
@@ -226,6 +228,19 @@ function SectionNotifications() {
           <Bouton onClick={tester}>Tester sur cet appareil</Bouton>
         </div>
         {etat && <p role="status" className="text-fg">{etat}</p>}
+      </div>
+    </Card>
+  );
+}
+
+function SectionCoach() {
+  const [fait, setFait] = useState(false);
+  return (
+    <Card titre="Coach">
+      <p className="text-sm text-muted">Le coach se souvient de tes réponses (« pas cette semaine », « je ne souhaite plus… »).</p>
+      <div className="mt-3 flex items-center gap-3">
+        <Bouton onClick={async () => { await reinitialiserCoach(getDb()); setFait(true); }}>Réactiver toutes les propositions</Bouton>
+        {fait && <span role="status" className="text-sm text-success">C&apos;est fait.</span>}
       </div>
     </Card>
   );

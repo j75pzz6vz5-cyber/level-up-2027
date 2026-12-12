@@ -510,3 +510,15 @@ export const ContenuSchema = z.object({
   updatedAt: iso,
 });
 export type Contenu = z.infer<typeof ContenuSchema>;
+
+// ── Phase 7 : coach proactif (réponses mémorisées) ─────────────────────────
+
+export const REPONSES_COACH = ["oui", "pas_cette_semaine", "plus_tard", "jamais"] as const;
+export const ReponseCoachSchema = z.object({
+  id: z.string().min(1), // identifiant stable de la proposition (ex. « activite:paddle »)
+  reponse: z.enum(REPONSES_COACH),
+  /** Proposition masquée jusqu'à cette date (incluse). null = pour toujours (« jamais »). */
+  jusquau: cleJour.nullable(),
+  updatedAt: iso,
+});
+export type ReponseCoach = z.infer<typeof ReponseCoachSchema>;

@@ -19,6 +19,7 @@ import { BilanSoirForm } from "@/components/bilan-soir";
 import { MonJourPhase2 } from "@/components/mon-jour-phase2";
 import { basculerFavori, basculerPriorite, demarrerJournee } from "@/lib/actions";
 import { alertes, suggestions, type Message } from "@/lib/coach";
+import { CoachProactif } from "@/components/coach-proactif";
 import { ajouterJours, cleJour, dateLongue } from "@/lib/dates";
 import { REGLAGES, getDb } from "@/lib/db";
 import { progressionMoyenne } from "@/lib/goals";
@@ -125,6 +126,8 @@ export default function MonJour() {
       </div>
 
       <MonJourPhase2 now={maintenant} jour={jour ?? null} />
+
+      <CoachProactif now={maintenant} />
 
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
         <Card titre="Alertes">

@@ -12,6 +12,7 @@ Application personnelle de progression (PWA « local d'abord »). Propriétaire 
 - Argent : montants en **centimes entiers**, champ `espace` perso/pro sur tout, aucun total qui mélange les deux. Une épargne prévue n'est jamais un versement. Aucun paiement/achat automatique.
 - Assistant : `src/lib/assistant.ts` (compréhension par règles, sans IA externe) + `assistant-actions.ts` (exécution via les actions existantes, seulement après confirmation ; jamais « fait » avant réussite).
 - Business : CA de l'objectif = revenus PRO encaissés (`syncObjectifCA`). L'app ne publie et n'envoie jamais rien : elle prépare des textes à copier.
+- Coach : `coach-proactif.ts` (propositions avec id stable + bilans) ; réponses mémorisées via `actions-coach.ts` (table `coach`). Le coach ne modifie jamais rien d'autre.
 - Hors ligne : `scripts/build-sw.mjs` génère `out/sw.js` après le build.
 
 ## Design
