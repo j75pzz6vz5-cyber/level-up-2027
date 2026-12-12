@@ -55,7 +55,7 @@ export async function modifierObjectif(
 }
 
 /** +XP « objectif important atteint » (importance ≥ 2), retirée si l'objectif n'est plus atteint. */
-async function syncXpObjectif(db: LevelUpDB, goal: Goal, now: Date) {
+export async function syncXpObjectif(db: LevelUpDB, goal: Goal, now: Date) {
   const steps = await db.steps.where("goalId").equals(goal.id).toArray();
   const p = progressionObjectif(goal, steps);
   const atteint = goal.statut === "atteint" || (goal.type === "quantitatif" && p !== null && p >= 1);

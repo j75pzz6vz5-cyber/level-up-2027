@@ -103,3 +103,13 @@ export function useVie() {
 export function useCommandes() {
   return useLiveQuery(() => getDb().commandes.orderBy("createdAt").reverse().limit(50).toArray(), []);
 }
+
+// ── Phase 5 ──────────────────────────────────────────────────────────────────
+
+export function useBusiness() {
+  return useLiveQuery(async () => {
+    const db = getDb();
+    const [prospects, devis, contenus] = await Promise.all([db.prospects.toArray(), db.devis.toArray(), db.contenus.toArray()]);
+    return { prospects, devis, contenus };
+  }, []);
+}

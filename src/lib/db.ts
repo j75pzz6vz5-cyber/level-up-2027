@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
-  Achat, Alerte, Commande, Budget, ChargeFixe, Day, Domain, Epargne, Equipment, Favorite, Goal, Habit, HabitLog, JournalEntry, Programme, Quote,
+  Achat, Alerte, Commande, Contenu, Devis, Prospect, Budget, ChargeFixe, Day, Domain, Epargne, Equipment, Favorite, Goal, Habit, HabitLog, JournalEntry, Programme, Quote,
   Setting, Step, Tenue, Tombstone, Transaction, Versement, Vetement, VieItem, Workout, XpEvent,
 } from "./schemas";
 
@@ -38,6 +38,9 @@ export class LevelUpDB extends Dexie {
   tenues!: EntityTable<Tenue, "id">;
   vie!: EntityTable<VieItem, "id">;
   commandes!: EntityTable<Commande, "id">;
+  prospects!: EntityTable<Prospect, "id">;
+  devis!: EntityTable<Devis, "id">;
+  contenus!: EntityTable<Contenu, "id">;
 
   constructor(nom = "level-up-2027") {
     super(nom);
@@ -76,6 +79,8 @@ export class LevelUpDB extends Dexie {
     });
     // Phase 4 : historique de l'assistant.
     this.version(4).stores({ commandes: "id, createdAt" });
+    // Phase 5 : business ClairetNet'Eco43.
+    this.version(5).stores({ prospects: "id, statut", devis: "id, statut, prospectId", contenus: "id, statut" });
   }
 }
 
@@ -107,6 +112,9 @@ export const TABLES = [
   "tenues",
   "vie",
   "commandes",
+  "prospects",
+  "devis",
+  "contenus",
 ] as const;
 export type NomTable = (typeof TABLES)[number];
 

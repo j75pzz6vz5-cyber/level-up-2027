@@ -5,12 +5,13 @@ Application personnelle de progression (PWA « local d'abord »). Propriétaire 
 ## Architecture
 - Next.js (App Router) en **export statique** (`output: "export"`) : aucun serveur, hébergeable gratuitement partout. Pas de Server Actions, cookies, rewrites, ni services propres à Vercel (KV, Blob, Postgres, Edge Config, Cron, Analytics).
 - Données : **une seule base locale** IndexedDB via Dexie (`src/lib/db.ts`). Chaque table a `id` + `updatedAt` ; les suppressions laissent une trace dans `tombstones` (future synchro Supabase gratuite).
-- Toute modification passe par les **actions centralisées** de `src/lib/actions.ts` (phase 1) `src/lib/actions-sport.ts` (habitudes, sport, journal, missions) et `src/lib/actions-vie.ts` (finances, épargne, achats, dressing, vie perso), validées par Zod (`src/lib/schemas.ts`). L'interface ne modifie jamais la base directement.
+- Toute modification passe par les **actions centralisées** de `src/lib/actions.ts` (phase 1) `src/lib/actions-sport.ts` (habitudes, sport, journal, missions) `src/lib/actions-vie.ts` (finances, épargne, achats, dressing, vie perso) et `src/lib/actions-business.ts` (prospects, devis, contenus), validées par Zod (`src/lib/schemas.ts`). L'interface ne modifie jamais la base directement.
 - XP : uniquement via `gagnerXp` / `annulerXp` (`src/lib/xp-actions.ts`), dans la transaction de l'action ; id = `type:sourceId` (idempotent), annulation = statut « annule ».
 - Mise en ligne : GitHub Pages via `.github/workflows/pages.yml` (préfixe `NEXT_PUBLIC_BASE_PATH`). Tout chemin public absolu passe par `avecBase()`.
 - Calculs purs et testés dans `src/lib/` (dates, compteur annuel, objectifs, citations, coach, `finances.ts`, `vie.ts`). Les fonctions de date prennent `now` en paramètre.
 - Argent : montants en **centimes entiers**, champ `espace` perso/pro sur tout, aucun total qui mélange les deux. Une épargne prévue n'est jamais un versement. Aucun paiement/achat automatique.
 - Assistant : `src/lib/assistant.ts` (compréhension par règles, sans IA externe) + `assistant-actions.ts` (exécution via les actions existantes, seulement après confirmation ; jamais « fait » avant réussite).
+- Business : CA de l'objectif = revenus PRO encaissés (`syncObjectifCA`). L'app ne publie et n'envoie jamais rien : elle prépare des textes à copier.
 - Hors ligne : `scripts/build-sw.mjs` génère `out/sw.js` après le build.
 
 ## Design

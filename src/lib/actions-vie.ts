@@ -1,7 +1,8 @@
 import type { EntityTable, IDType } from "dexie";
 import type { z } from "zod";
+import { syncXpObjectif } from "./actions";
 import { cleJour } from "./dates";
-import { type LevelUpDB, maintenantIso, nouvelId } from "./db";
+import { type LevelUpDB, REGLAGES, lireReglage, maintenantIso, nouvelId } from "./db";
 import { cleMoisDe, doublonProbable, etatBudget, joursDansMois, seuilsAtteints, versesDuMois } from "./finances";
 import {
   type Achat, AchatSchema, AlerteSchema, BudgetSchema, type Categorie, type ChargeFixe, ChargeFixeSchema, type Epargne,
@@ -53,8 +54,10 @@ export type ChampsTransaction = Pick<Transaction, "espace" | "sens" | "montant" 
  * Ajoute une opération. Si un doublon probable existe et que `forcer` est faux,
  * rien n'est enregistré et le doublon est renvoyé pour demander confirmation.
  */
+const tablesOperation = (db: LevelUpDB) => [db.transactions, db.budgets, db.alertes, db.goals, db.steps, db.tombstones, ...tablesXp(db)];
+
 export async function ajouterTransaction(db: LevelUpDB, c: ChampsTransaction, opts: { forcer?: boolean } = {}, now = new Date()) {
-  return db.transaction("rw", [db.transactions, db.budgets, db.alertes], async () => {
+  return db.transaction("rw", tablesOperation(db), async () => {
     if (!opts.forcer) {
       const proches = await db.transactions.where("espace").equals(c.espace).toArray();
       const d = doublonProbable(c, proches);
@@ -62,19 +65,45 @@ export async function ajouterTransaction(db: LevelUpDB, c: ChampsTransaction, op
     }
     const t = await enregistrer(db.transactions, TransactionSchema, { ...c, chargeId: null }, null, now);
     const alertes = await verifierAlertes(db, c.espace, t.date.slice(0, 7), now);
+    if (t.espace === "pro") await syncObjectifCA(db, now);
     return { ok: true as const, transaction: t, alertes };
   });
 }
 
 export async function modifierTransaction(db: LevelUpDB, id: string, c: Partial<ChampsTransaction>, now = new Date()) {
-  return db.transaction("rw", [db.transactions, db.budgets, db.alertes], async () => {
+  return db.transaction("rw", tablesOperation(db), async () => {
     const t = await enregistrer(db.transactions, TransactionSchema, c, id, now);
     await verifierAlertes(db, t.espace, t.date.slice(0, 7), now);
+    await syncObjectifCA(db, now);
     return t;
   });
 }
 
-export const supprimerTransaction = (db: LevelUpDB, id: string, now = new Date()) => supprimerLigne(db, "transactions", id, now);
+export async function supprimerTransaction(db: LevelUpDB, id: string, now = new Date()) {
+  await db.transaction("rw", tablesOperation(db), async () => {
+    await db.transactions.delete(id);
+    await tracerSuppression(db, "transactions", id, now);
+    await syncObjectifCA(db, now);
+  });
+}
+
+/**
+ * L'objectif « 1 000 € de chiffre d'affaires » suit le CA PRO réellement encaissé
+ * sur l'année cible (revenus pro). XP « objectif important » si atteint.
+ */
+export async function syncObjectifCA(db: LevelUpDB, now = new Date()) {
+  const g = await db.goals.filter((x) => x.domainId === "business" && x.type === "quantitatif" && /chiffre d.affaires/i.test(x.titre)).first();
+  if (!g) return;
+  const annee = String(await lireReglage(db, REGLAGES.anneeCible, 2027));
+  const encaisse = (await db.transactions.where("espace").equals("pro").toArray())
+    .filter((t) => t.sens === "revenu" && t.date.startsWith(annee))
+    .reduce((s, t) => s + t.montant, 0);
+  const val = Math.floor(encaisse / 100);
+  if (g.valeurActuelle === val) return;
+  const goal = { ...g, valeurActuelle: val, updatedAt: maintenantIso(now) };
+  await db.goals.put(goal);
+  await syncXpObjectif(db, goal, now);
+}
 
 // ── Budgets et alertes (70 / 90 / 100 %, une fois par seuil et par mois) ────
 

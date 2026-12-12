@@ -126,3 +126,10 @@ describe("historique", () => {
     expect((await db.commandes.orderBy("createdAt").reverse().toArray()).map((c) => c.texte)).toEqual(["c", "b", "a"]);
   });
 });
+
+describe("assistant et business", () => {
+  it("nouveau client pour une terrasse", () => {
+    expect(c("J'ai trouvé un client pour une terrasse")).toEqual({ type: "prospect", nom: "Nouveau client", prestation: "Terrasse" });
+    expect(c("Nouveau client Mme Durand pour des vitres à Brioude")).toMatchObject({ nom: "Mme Durand", prestation: "Vitres" });
+  });
+});

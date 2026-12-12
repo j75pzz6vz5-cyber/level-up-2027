@@ -19,6 +19,7 @@ export type Intention =
   | { type: "note"; texte: string }
   | { type: "achat"; nom: string; prix: number }
   | { type: "priorite"; texte: string }
+  | { type: "prospect"; nom: string; prestation: string }
   | { type: "question"; sujet: Sujet; categorie?: Categorie }
   | { type: "incomplet"; message: string }
   | { type: "inconnu" };
@@ -40,6 +41,7 @@ export const EXEMPLES = [
   "Note : bonne journée, client rappelé",
   "Ajoute une veste à 120 € à mes achats",
   "Priorité : appeler le comptable",
+  "Nouveau client pour une terrasse",
   "Combien il me reste ce mois-ci ?",
   "Quel est mon niveau ?",
 ];
@@ -146,6 +148,14 @@ export function comprendre(texte: string, c: Contexte): Intention {
   const prio = t.match(/^(?:ajoute\s+(?:une\s+)?)?priorit[ée](?:\s+du jour)?\s*[:,-]?\s*(.+)$/i);
   if (prio && prio[1].trim()) return { type: "priorite", texte: prio[1].trim().slice(0, 140) };
 
+  // Nouveau prospect (business)
+  if (/(nouveau client|nouveau prospect|nouvelle demande|trouve un client|demande de devis)/.test(n)) {
+    const pour = t.match(/pour\s+(?:une?\s+|des\s+|le\s+|la\s+|l['’])?(.+?)(?:\s+(?:a|à|sur)\s+([\p{L}' -]+))?$/iu);
+    const prestation = pour ? pour[1].trim() : "";
+    const nom = t.match(/(?:client|prospect|demande)\s+(?:de\s+)?((?:M\.|Mme|Mr|Monsieur|Madame)\s+[\p{L}-]+)/iu)?.[1] ?? "Nouveau client";
+    return { type: "prospect", nom, prestation: prestation.charAt(0).toUpperCase() + prestation.slice(1) };
+  }
+
   // Liste d'achats
   if (/(liste d achat|mes achats|je veux (m )?acheter|j aimerais (m )?acheter|a acheter)/.test(n)) {
     const prix = trouverMontant(t);
@@ -243,6 +253,8 @@ export function decrire(i: Intention, now: Date): string {
       return `Ajouter « ${i.nom} » (${euros(i.prix)}) à Mes Achats.`;
     case "priorite":
       return `Ajouter la priorité du jour : « ${i.texte} ».`;
+    case "prospect":
+      return `Créer le prospect « ${i.nom} »${i.prestation ? ` pour ${i.prestation.toLowerCase()}` : ""} dans Business.`;
     default:
       return "";
   }

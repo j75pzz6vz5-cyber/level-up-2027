@@ -1,5 +1,6 @@
 import { demarrerJournee, lireJour } from "./actions";
 import { ajouterNoteJournal, enregistrerActivite, enregistrerCourse, marquerHabitude } from "./actions-sport";
+import { enregistrerProspect } from "./actions-business";
 import { ajouterTransaction, enregistrerAchat, enregistrerVersement } from "./actions-vie";
 import type { Intention, Sujet } from "./assistant";
 import { cleJour } from "./dates";
@@ -50,6 +51,9 @@ export async function executer(db: LevelUpDB, i: Intention, now = new Date()): P
       await demarrerJournee(db, [...jour.priorites.map((p) => p.texte), i.texte], now);
       return { message: "Priorité ajoutée à ta journée.", xp: 0 };
     }
+    case "prospect":
+      await enregistrerProspect(db, { nom: i.nom, prestation: i.prestation, source: "autre", statut: "a_contacter" }, null, now);
+      return { message: "Prospect ajouté dans Business. Une réponse toute prête t'y attend.", xp: 0 };
     default:
       throw new Error("Rien à exécuter.");
   }

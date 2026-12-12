@@ -446,3 +446,67 @@ export const CommandeSchema = z.object({
   updatedAt: iso,
 });
 export type Commande = z.infer<typeof CommandeSchema>;
+
+// ── Phase 5 : business ClairetNet'Eco43 ─────────────────────────────────────
+
+export const STATUTS_PROSPECT = [
+  "nouveau", "a_contacter", "contacte", "en_attente", "devis_a_faire", "devis_envoye", "devis_accepte", "devis_refuse", "termine", "perdu",
+] as const;
+export const SOURCES_PROSPECT = ["facebook", "tiktok", "bouche_a_oreille", "telephone", "site", "autre"] as const;
+
+export const ProspectSchema = z.object({
+  id: z.string().min(1),
+  nom: z.string().trim().min(1, "Indique un nom ou un pseudo").max(80),
+  contact: z.string().max(120).default(""),
+  source: z.enum(SOURCES_PROSPECT),
+  commune: z.string().max(60).default(""),
+  prestation: z.string().max(80).default(""),
+  description: z.string().max(2000).default(""),
+  budgetAnnonce: z.number().int().min(0).max(100_000_000).nullable().default(null),
+  statut: z.enum(STATUTS_PROSPECT),
+  /** Prochaine relance prévue. */
+  relance: cleJour.nullable().default(null),
+  historique: z.array(z.object({ date: iso, texte: z.string().max(300) })).default([]),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Prospect = z.infer<typeof ProspectSchema>;
+export type StatutProspect = Prospect["statut"];
+
+export const LigneDevisSchema = z.object({
+  libelle: z.string().trim().min(1, "Chaque ligne a besoin d'un libellé").max(120),
+  quantite: z.number().min(0.01).max(100_000),
+  prixUnitaire: z.number().int().min(0).max(100_000_000),
+});
+export type LigneDevis = z.infer<typeof LigneDevisSchema>;
+
+export const DevisSchema = z.object({
+  id: z.string().min(1),
+  numero: z.string().min(1).max(30),
+  prospectId: z.string().nullable().default(null),
+  client: z.string().trim().min(1, "Indique le client").max(80),
+  lignes: z.array(LigneDevisSchema).min(1, "Ajoute au moins une ligne"),
+  statut: z.enum(["brouillon", "envoye", "accepte", "refuse"]),
+  envoyeLe: cleJour.nullable().default(null),
+  accepteLe: cleJour.nullable().default(null),
+  factureLe: cleJour.nullable().default(null),
+  encaisseLe: cleJour.nullable().default(null),
+  note: z.string().max(1000).default(""),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Devis = z.infer<typeof DevisSchema>;
+
+export const ContenuSchema = z.object({
+  id: z.string().min(1),
+  titre: z.string().trim().min(1, "Donne un titre").max(120),
+  plateforme: z.enum(["tiktok", "facebook", "les_deux"]),
+  statut: z.enum(["idee", "pret", "publie"]),
+  accroche: z.string().max(200).default(""),
+  texte: z.string().max(3000).default(""),
+  datePrevue: cleJour.nullable().default(null),
+  publieLe: cleJour.nullable().default(null),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Contenu = z.infer<typeof ContenuSchema>;

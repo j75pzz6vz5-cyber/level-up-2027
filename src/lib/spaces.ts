@@ -38,7 +38,7 @@ export const ESPACES: Espace[] = [
     contenu: ["Ton matériel (haltères, banc, chaise romaine, tapis)", "Bibliothèque d'exercices", "Générateur de programme", "Suivi des séances et programme trail 15 km"],
   },
   {
-    slug: "business", href: "/business/", nom: "Business", court: "Business", icone: Briefcase, pret: false, phase: 5,
+    slug: "business", href: "/business/", nom: "Business", court: "Business", icone: Briefcase, pret: true, phase: 5,
     contenu: ["Prospects et clients ClairetNet'Eco43", "Devis et prestations", "Chiffre d'affaires signé, facturé, encaissé"],
   },
   {
