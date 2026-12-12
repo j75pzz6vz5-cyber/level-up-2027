@@ -33,6 +33,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         await db.open();
         await initialiserDonnees(db, new Date());
         await initialiserPhase2(db, new Date());
+        // Demande au navigateur de ne pas effacer les données en cas de manque de place (silencieux).
+        void navigator.storage?.persist?.().catch(() => undefined);
         if (!annule) setEtat("pret");
       } catch (e) {
         console.error(e);

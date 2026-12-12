@@ -33,3 +33,15 @@ test("coach : propose une activité délaissée, mémorise « pas cette semaine 
   await expect(page.getByTestId("stat-Activités")).toHaveText("0");
   await pasDeDebordement(page);
 });
+
+test("sécurité : aucune erreur de politique de contenu, page inconnue en français", async ({ page }) => {
+  const erreurs: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error") erreurs.push(m.text()); });
+  for (const p of ["/", "/finances/", "/business/", "/assistant/", "/bilans/", "/sport/"]) {
+    await page.goto(p);
+    await expect(page.locator("main h1")).toBeVisible();
+  }
+  expect(erreurs.filter((e) => /Content Security Policy|Refused/i.test(e))).toEqual([]);
+  await page.goto("/nimporte-quoi/");
+  await expect(page.getByText("Cette page n'existe pas")).toBeVisible();
+});

@@ -8,7 +8,7 @@ Application web installable (PWA), **gratuite**, qui marche **sans internet** : 
 **https://j75pzz6vz5-cyber.github.io/level-up-2027/** — mise à jour automatiquement à chaque modification (GitHub Pages, gratuit).
 Sur iPhone : ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
 
-## État : Phase 7 (coach et bilans)
+## État : phases 1 à 5, 7 et 8 terminées (reste la phase 6 : comptes externes)
 
 | Fonctionne | Pas encore |
 |---|---|
@@ -24,6 +24,7 @@ Sur iPhone : ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
 | Assistant : phrases en français (dépense, revenu, épargne, course, activité, habitude, note, achat, priorité, questions), confirmation avant d'agir, dictée si le navigateur la permet, historique | |
 | Business ClairetNet'Eco43 : prospects (10 statuts, historique), réponse proposée à copier, devis ligne par ligne, CA signé / facturé / encaissé, objectif 1 000 € relié à l'encaissé, relances, idées de vidéos ; rien n'est envoyé ni publié par l'app | |
 | Coach proactif sur Mon Jour (activité délaissée, course, budgets, épargne du mois, achats prévus, relations, business) avec réponses mémorisées ; bilans semaine / mois / année comparés | |
+| Sécurité : politique de contenu stricte (aucune donnée ne peut partir vers un autre site), aucune clé ni mot de passe dans le code, écran d'erreur et page 404 en français, stockage persistant demandé | |
 | Sauvegarde JSON (format 6, anciennes sauvegardes acceptées), mode hors ligne | |
 
 ## Lancer l'app sur ton ordinateur (pas à pas)

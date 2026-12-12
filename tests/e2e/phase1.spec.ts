@@ -11,7 +11,7 @@ async function ouvrirEspace(page: Page, nom: string, isMobile: boolean) {
   if (isMobile) {
     const direct = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: nom });
     if (await direct.count()) return direct.click();
-    await page.getByRole("button", { name: "Plus" }).click();
+    await page.getByRole("button", { name: "Plus", exact: true }).click();
     return page.getByRole("dialog").getByRole("link", { name: nom }).click();
   }
   await page.getByRole("navigation", { name: "Espaces" }).getByRole("link", { name: nom }).click();
@@ -165,5 +165,9 @@ test("mode avion : l'app s'ouvre et garde les données sans réseau", async ({ p
   await expect(page.getByRole("heading", { name: "Physique et sport" })).toBeVisible();
   await page.goto("/parametres/");
   await expect(page.getByRole("heading", { name: "Paramètres", level: 1 })).toBeVisible();
+  for (const [p, titre] of [["/finances/", "Finances"], ["/business/", "Business"], ["/assistant/", "Assistant"], ["/bilans/", "Bilans"], ["/sport/", "Sport & Physique"]]) {
+    await page.goto(p);
+    await expect(page.getByRole("heading", { name: titre, level: 1 })).toBeVisible();
+  }
   await context.setOffline(false);
 });

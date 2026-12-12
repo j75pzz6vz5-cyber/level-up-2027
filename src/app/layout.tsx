@@ -28,9 +28,28 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" className={`${geist.variable} antialiased`}>
+      <head>
+        {/* Sécurité : l'app ne peut charger ni envoyer de données vers un autre site. */}
+        <meta httpEquiv="Content-Security-Policy" content={CSP} />
+        <meta name="referrer" content="no-referrer" />
+      </head>
       <body>
         <AppProvider>
           <ToastProvider>
