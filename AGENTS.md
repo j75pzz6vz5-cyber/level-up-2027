@@ -13,6 +13,7 @@ Application personnelle de progression (PWA « local d'abord »). Propriétaire 
 - Assistant : `src/lib/assistant.ts` (compréhension par règles, sans IA externe) + `assistant-actions.ts` (exécution via les actions existantes, seulement après confirmation ; jamais « fait » avant réussite).
 - Business : CA de l'objectif = revenus PRO encaissés (`syncObjectifCA`). L'app ne publie et n'envoie jamais rien : elle prépare des textes à copier.
 - Coach : `coach-proactif.ts` (propositions avec id stable + bilans) ; réponses mémorisées via `actions-coach.ts` (table `coach`). Le coach ne modifie jamais rien d'autre.
+- Sécurité : CSP dans `src/app/layout.tsx` (connect-src 'self'). Pour la synchro Supabase (phase 6), ajouter le domaine Supabase à connect-src.
 - Hors ligne : `scripts/build-sw.mjs` génère `out/sw.js` après le build.
 
 ## Design
