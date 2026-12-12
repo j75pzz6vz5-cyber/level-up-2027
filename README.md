@@ -8,11 +8,11 @@ Application web installable (PWA), **gratuite**, qui marche **sans internet** : 
 **https://j75pzz6vz5-cyber.github.io/level-up-2027/** — mise à jour automatiquement à chaque modification (GitHub Pages, gratuit).
 Sur iPhone : ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
 
-## État : Phase 3 (finances, achats, style, vie perso)
+## État : Phase 4 (assistant)
 
 | Fonctionne | Pas encore |
 |---|---|
-| Mon Jour : compteur 2027, phrase du jour, priorités, séance du jour, habitudes, missions, prochains événements | Assistant vocal (phase 4) |
+| Mon Jour : compteur 2027, phrase du jour, priorités, séance du jour, habitudes, missions, prochains événements | Notifications quand l'app est fermée (avec la synchro) |
 | Objectifs : 4 domaines préchargés, étapes, progression, rythme | Business ClairetNet'Eco43 (phase 5) |
 | XP : journal des gains, anti-doublon, plafonds par jour, barème réglable, niveaux par domaine, badges | Connexion bancaire, Facebook (phase 6, demande tes comptes) |
 | Sport : matériel activable, 40 exercices, générateur de programme, suivi série par série, plan trail 15 km | Synchro iPhone ↔ PC (Supabase gratuit) |
@@ -21,7 +21,8 @@ Sur iPhone : ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
 | Épargne : restant, mois nécessaires, date prévue, effort à faire ; seuls les versements réels comptent | |
 | Mes Achats : mois proposé et expliqué (20 % gardés pour les imprévus), accepté par toi | |
 | Style & Dressing (pièces, manquants → achats, tenues), Vie perso (voyages, expériences, relations, souvenirs) | |
-| Sauvegarde JSON (format 3, anciennes sauvegardes acceptées), mode hors ligne | |
+| Assistant : phrases en français (dépense, revenu, épargne, course, activité, habitude, note, achat, priorité, questions), confirmation avant d'agir, dictée si le navigateur la permet, historique | |
+| Sauvegarde JSON (format 4, anciennes sauvegardes acceptées), mode hors ligne | |
 
 ## Lancer l'app sur ton ordinateur (pas à pas)
 

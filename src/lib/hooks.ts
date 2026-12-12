@@ -97,3 +97,9 @@ export function useDressing() {
 export function useVie() {
   return useLiveQuery(() => getDb().vie.toArray(), []);
 }
+
+// ── Phase 4 ──────────────────────────────────────────────────────────────────
+
+export function useCommandes() {
+  return useLiveQuery(() => getDb().commandes.orderBy("createdAt").reverse().limit(50).toArray(), []);
+}

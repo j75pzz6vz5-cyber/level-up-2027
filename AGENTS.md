@@ -10,6 +10,7 @@ Application personnelle de progression (PWA « local d'abord »). Propriétaire 
 - Mise en ligne : GitHub Pages via `.github/workflows/pages.yml` (préfixe `NEXT_PUBLIC_BASE_PATH`). Tout chemin public absolu passe par `avecBase()`.
 - Calculs purs et testés dans `src/lib/` (dates, compteur annuel, objectifs, citations, coach, `finances.ts`, `vie.ts`). Les fonctions de date prennent `now` en paramètre.
 - Argent : montants en **centimes entiers**, champ `espace` perso/pro sur tout, aucun total qui mélange les deux. Une épargne prévue n'est jamais un versement. Aucun paiement/achat automatique.
+- Assistant : `src/lib/assistant.ts` (compréhension par règles, sans IA externe) + `assistant-actions.ts` (exécution via les actions existantes, seulement après confirmation ; jamais « fait » avant réussite).
 - Hors ligne : `scripts/build-sw.mjs` génère `out/sw.js` après le build.
 
 ## Design

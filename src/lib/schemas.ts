@@ -434,3 +434,15 @@ export const VieItemSchema = z.object({
   updatedAt: iso,
 });
 export type VieItem = z.infer<typeof VieItemSchema>;
+
+// ── Phase 4 : assistant (historique des commandes) ─────────────────────────
+
+export const CommandeSchema = z.object({
+  id: z.string().min(1),
+  texte: z.string().max(500),
+  reponse: z.string().max(2000),
+  statut: z.enum(["fait", "annule", "erreur", "reponse", "incompris"]),
+  createdAt: iso,
+  updatedAt: iso,
+});
+export type Commande = z.infer<typeof CommandeSchema>;

@@ -12,6 +12,7 @@ import { useCitationsPerso, useFavoris, useReglage } from "@/lib/hooks";
 import { CITATIONS_INTEGREES, LIBELLE_CATEGORIE, citationsDepuisPerso } from "@/lib/quotes";
 import { CATEGORIES_CITATION, type CategorieCitation } from "@/lib/schemas";
 import { compteurAnnee } from "@/lib/year";
+import { avecBase } from "@/lib/base-path";
 import { enregistrerBareme } from "@/lib/actions-sport";
 import { BAREME_DEFAUT, type Bareme, fusionnerBareme } from "@/lib/xp";
 import { TYPES_XP } from "@/lib/schemas";
@@ -29,6 +30,7 @@ export default function Parametres() {
           <SectionAnnee />
           <SectionStockage />
           <SectionInstallation />
+          <SectionNotifications />
         </div>
       </div>
       <SectionCitations />
@@ -192,8 +194,38 @@ function SectionInstallation() {
           <p>
             <span className="text-fg">PC / Mac :</span> dans Chrome ou Edge, clique sur l&apos;icône d&apos;installation dans la barre d&apos;adresse.
           </p>
-          <p className="text-xs text-subtle">L&apos;installation sur iPhone demande une adresse en ligne (https). Ce sera l&apos;étape « mise en ligne ».</p>
+          <p className="text-xs text-subtle">Adresse de l&apos;app : j75pzz6vz5-cyber.github.io/level-up-2027</p>
         </div>
+      </div>
+    </Card>
+  );
+}
+
+function SectionNotifications() {
+  const [etat, setEtat] = useState<string | null>(null);
+  const tester = async () => {
+    if (!("Notification" in window)) return setEtat("Ce navigateur ne gère pas les notifications. Sur iPhone, installe d'abord l'app sur l'écran d'accueil (iOS 16.4 ou plus).");
+    const p = await Notification.requestPermission();
+    if (p !== "granted") return setEtat("Notifications refusées. Tu peux les autoriser dans les réglages du téléphone.");
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) await reg.showNotification("Level Up 2027", { body: "Les notifications fonctionnent sur cet appareil.", icon: avecBase("/icons/icon-192.png") });
+    else new Notification("Level Up 2027", { body: "Les notifications fonctionnent sur cet appareil." });
+    setEtat("Notification de test envoyée.");
+  };
+  return (
+    <Card titre="Notifications">
+      <div className="flex flex-col gap-2 text-sm text-muted">
+        <p>
+          Pour l&apos;instant, les rappels (budget, séance, relations…) s&apos;affichent <span className="text-fg">dans l&apos;app</span>, quand tu l&apos;ouvres.
+        </p>
+        <p>
+          Des notifications quand l&apos;app est fermée demanderaient un petit serveur d&apos;envoi : ce sera possible avec la synchro (phase 6), toujours gratuitement.
+          Sur iPhone, il faudra que l&apos;app soit installée sur l&apos;écran d&apos;accueil.
+        </p>
+        <div>
+          <Bouton onClick={tester}>Tester sur cet appareil</Bouton>
+        </div>
+        {etat && <p role="status" className="text-fg">{etat}</p>}
       </div>
     </Card>
   );

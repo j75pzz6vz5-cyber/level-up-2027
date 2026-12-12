@@ -17,14 +17,14 @@ import {
   WorkoutSchema,
   XpEventSchema,
   AchatSchema, AlerteSchema, BudgetSchema, ChargeFixeSchema, EpargneSchema, TenueSchema, TransactionSchema,
-  VersementSchema, VetementSchema, VieItemSchema,
+  VersementSchema, VetementSchema, VieItemSchema, CommandeSchema,
 } from "./schemas";
 
 /**
  * Sauvegarde : export de TOUTES les données dans un fichier JSON lisible,
  * et import qui vérifie le fichier avant de remplacer quoi que ce soit.
  */
-export const FORMAT_SAUVEGARDE = 3;
+export const FORMAT_SAUVEGARDE = 4;
 
 export const SauvegardeSchema = z.object({
   app: z.literal("level-up-2027"),
@@ -58,6 +58,8 @@ export const SauvegardeSchema = z.object({
     vetements: z.array(VetementSchema).default([]),
     tenues: z.array(TenueSchema).default([]),
     vie: z.array(VieItemSchema).default([]),
+    // Phase 4
+    commandes: z.array(CommandeSchema).default([]),
   }),
 });
 export type Sauvegarde = z.infer<typeof SauvegardeSchema>;

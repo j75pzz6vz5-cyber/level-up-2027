@@ -71,7 +71,7 @@ export const ESPACES: Espace[] = [
     contenu: ["Niveau général et niveaux par domaine", "Quêtes, missions et challenges", "Badges et historique des XP"],
   },
   {
-    slug: "assistant", href: "/assistant/", nom: "Assistant IA", court: "Assistant", icone: Bot, pret: false, phase: 4,
+    slug: "assistant", href: "/assistant/", nom: "Assistant", court: "Assistant", icone: Bot, pret: true, phase: 4,
     contenu: ["Commandes à la voix", "Suggestions basées sur tes vraies données", "Fonctionne sans abonnement"],
   },
   { slug: "parametres", href: "/parametres/", nom: "Paramètres", court: "Réglages", icone: Settings, pret: true, phase: 1, contenu: [] },
