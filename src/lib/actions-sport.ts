@@ -1,6 +1,6 @@
 import { cleJour } from "./dates";
 import { type LevelUpDB, REGLAGES, ecrireReglage, lireReglage, maintenantIso, nouvelId } from "./db";
-import { EQUIPEMENTS_INITIAUX, exerciceParId } from "./exercices";
+import { EQUIPEMENTS_INITIAUX, VERSION_MATERIEL, exerciceParId } from "./exercices";
 import { challengeMois, cleMois, cleSemaine, missionsSemaine } from "./missions";
 import { adapterAuMateriel, genererProgramme } from "./programme";
 import {
@@ -29,7 +29,10 @@ const REGLAGE_TRAIL = "objectifTrailId";
 /** Données de départ de la phase 2 (une seule fois) : le matériel. */
 export async function initialiserPhase2(db: LevelUpDB, now = new Date()) {
   await db.transaction("rw", db.settings, db.equipment, db.goals, async () => {
-    if (await db.settings.get(REGLAGES.phase2InitialiseLe)) return;
+    if (await db.settings.get(REGLAGES.phase2InitialiseLe)) {
+      await mettreAJourMateriel(db, now);
+      return;
+    }
     const t = maintenantIso(now);
     for (const e of EQUIPEMENTS_INITIAUX) {
       if (await db.equipment.get(e.id)) continue;
@@ -38,7 +41,30 @@ export async function initialiserPhase2(db: LevelUpDB, now = new Date()) {
     const trail = await db.goals.filter((g) => g.domainId === "sport" && /15\s*km/i.test(g.titre)).first();
     if (trail) await db.settings.put({ key: REGLAGE_TRAIL, value: trail.id });
     await db.settings.put({ key: REGLAGES.phase2InitialiseLe, value: t });
+    await db.settings.put({ key: REGLAGE_VERSION_MATERIEL, value: VERSION_MATERIEL });
   });
+}
+
+const REGLAGE_VERSION_MATERIEL = "versionMateriel";
+
+/**
+ * Mise à jour UNIQUE du matériel déjà enregistré (d'après la photo de Lucas) :
+ * ajoute ce qui manque, active la barre de traction et les élastiques, renomme
+ * les éléments prédéfinis. Ce que Lucas a ajouté lui-même n'est pas touché.
+ */
+async function mettreAJourMateriel(db: LevelUpDB, now: Date) {
+  if ((await db.settings.get(REGLAGE_VERSION_MATERIEL))?.value === VERSION_MATERIEL) return;
+  const t = maintenantIso(now);
+  for (const e of EQUIPEMENTS_INITIAUX) {
+    const actuel = await db.equipment.get(e.id);
+    if (!actuel) {
+      await db.equipment.put(EquipmentSchema.parse({ ...e, poids: [...e.poids], quantite: 1, description: "", predefini: true, updatedAt: t }));
+    } else if (actuel.predefini) {
+      const actif = e.id === "barre_traction" || e.id === "elastiques" ? true : actuel.actif;
+      await db.equipment.put({ ...actuel, nom: e.nom, actif, updatedAt: t });
+    }
+  }
+  await db.settings.put({ key: REGLAGE_VERSION_MATERIEL, value: VERSION_MATERIEL });
 }
 
 // ── Habitudes ────────────────────────────────────────────────────────────────

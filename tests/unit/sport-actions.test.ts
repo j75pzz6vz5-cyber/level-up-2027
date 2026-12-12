@@ -7,7 +7,7 @@ import {
   enregistrerCourse, initialiserPhase2, majSerie, marquerHabitude, terminerSeance,
 } from "@/lib/actions-sport";
 import { basculerEtape, ajouterEtape, modifierObjectif } from "@/lib/actions";
-import { exerciceParId } from "@/lib/exercices";
+import { EQUIPEMENTS_INITIAUX, exerciceParId } from "@/lib/exercices";
 import { totaux } from "@/lib/xp";
 import { exporterDonnees, importerDonnees, lireSauvegarde } from "@/lib/backup";
 
@@ -131,11 +131,41 @@ describe("sauvegarde phase 2", () => {
     if (lu.ok) await importerDonnees(autre, lu.sauvegarde);
     expect(totaux(await autre.xpEvents.toArray()).total).toBe(50);
     expect(await autre.habits.count()).toBe(1);
-    expect(await autre.equipment.count()).toBe(6);
+    expect(await autre.equipment.count()).toBe(EQUIPEMENTS_INITIAUX.length);
     expect(await autre.workouts.count()).toBe(1);
   });
   it("une sauvegarde de format 1 (phase 1) reste importable", () => {
     const v1 = { app: "level-up-2027", format: 1, exporteLe: "x", donnees: { settings: [], domains: [], goals: [], steps: [], days: [], quotes: [], favorites: [] } };
     expect(lireSauvegarde(JSON.stringify(v1)).ok).toBe(true);
+  });
+});
+
+describe("matériel d'après la photo de Lucas", () => {
+  it("met à jour une seule fois le matériel d'une base existante, sans toucher à ses ajouts", async () => {
+    const vieille = new LevelUpDB(`materiel-${Math.random()}`);
+    await vieille.open();
+    const t = now.toISOString();
+    await vieille.settings.put({ key: "phase2InitialiseLe", value: t });
+    await vieille.equipment.bulkPut([
+      { id: "barre_traction", nom: "Barre de traction", type: "Barre", poids: [], quantite: 1, description: "", actif: false, predefini: true, updatedAt: t },
+      { id: "elastiques", nom: "Élastiques", type: "Accessoire", poids: [], quantite: 1, description: "", actif: false, predefini: true, updatedAt: t },
+      { id: "kettlebell", nom: "Kettlebell", type: "Poids", poids: [12], quantite: 1, description: "", actif: false, predefini: false, updatedAt: t },
+    ]);
+    await initialiserPhase2(vieille, now);
+    expect((await vieille.equipment.get("barre_traction"))!.actif).toBe(true);
+    expect((await vieille.equipment.get("elastiques"))!.actif).toBe(true);
+    expect((await vieille.equipment.get("barre_longue"))!.actif).toBe(true);
+    expect((await vieille.equipment.get("station_dips"))!.actif).toBe(true);
+    expect((await vieille.equipment.get("kettlebell"))!.actif).toBe(false);
+    // Lucas désactive ensuite la barre : la mise à jour ne revient pas dessus.
+    await basculerEquipement(vieille, "barre_traction", now);
+    await initialiserPhase2(vieille, now);
+    expect((await vieille.equipment.get("barre_traction"))!.actif).toBe(false);
+  });
+  it("le programme utilise la barre longue et la tour", async () => {
+    const p = await creerProgramme(db, { niveau: "intermediaire", objectif: "force", jours: [1, 3, 5], dureeMax: 75 }, now);
+    const ids = p.seances.flatMap((s) => s.exercices.map((e) => e.exerciceId));
+    expect(ids.some((id) => exerciceParId.get(id)!.materiel.includes("barre_longue"))).toBe(true);
+    expect(ids.some((id) => ["tractions", "tractions_elastique", "dips", "dips_triceps", "releve_genoux_chaise", "releve_jambes_suspendu"].includes(id))).toBe(true);
   });
 });
