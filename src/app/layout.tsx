@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { AppProvider } from "@/components/app-provider";
 import { AppShell } from "@/components/app-shell";
+import { avecBase } from "@/lib/base-path";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
   applicationName: "Level Up 2027",
   appleWebApp: { capable: true, title: "Level Up", statusBarStyle: "black-translucent" },
   icons: {
-    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192" }],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [{ url: avecBase("/icons/icon.svg"), type: "image/svg+xml" }, { url: avecBase("/icons/icon-192.png"), sizes: "192x192" }],
+    apple: [{ url: avecBase("/icons/apple-touch-icon.png"), sizes: "180x180" }],
   },
   formatDetection: { telephone: false },
 };

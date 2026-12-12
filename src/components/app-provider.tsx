@@ -3,6 +3,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { REGLAGES, getDb, lireReglage } from "@/lib/db";
 import { initialiserDonnees } from "@/lib/seed";
+import { avecBase } from "@/lib/base-path";
 import { useLiveQuery } from "dexie-react-hooks";
 
 /**
@@ -48,7 +49,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("Service worker non installé", e));
+    navigator.serviceWorker.register(avecBase("/sw.js"), { scope: avecBase("/") }).catch((e) => console.warn("Service worker non installé", e));
   }, []);
 
   return <Ctx.Provider value={{ etat, erreur, maintenant }}>{children}</Ctx.Provider>;

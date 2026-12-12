@@ -8,8 +8,11 @@ import type { NextConfig } from "next";
  * (Cloudflare Pages, Vercel, Netlify…). Toutes les données vivent dans
  * le navigateur (IndexedDB) ; la synchro Supabase se fera aussi côté client.
  */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || undefined;
+
 const nextConfig: NextConfig = {
   output: "export",
+  basePath,
   trailingSlash: true,
   images: { unoptimized: true },
   turbopack: {

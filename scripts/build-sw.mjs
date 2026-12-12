@@ -6,6 +6,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
 const OUT = "out";
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 async function lister(dossier) {
   const res = [];
@@ -26,12 +27,13 @@ for (const f of fichiers.sort()) hash.update(f).update(await readFile(join(OUT, 
 const version = hash.digest("hex").slice(0, 12);
 
 // « objectifs/index.html » est servi à l'adresse « /objectifs/ ».
-const urls = fichiers.map((f) => "/" + f.replace(/(^|\/)index\.html$/, "$1"));
+const urls = fichiers.map((f) => BASE + "/" + f.replace(/(^|\/)index\.html$/, "$1"));
 
 const sw = `// Généré automatiquement par scripts/build-sw.mjs — ne pas modifier.
 const VERSION = ${JSON.stringify(version)};
 const CACHE = "level-up-" + VERSION;
 const FICHIERS = ${JSON.stringify(urls)};
+const BASE = ${JSON.stringify(BASE)};
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -63,7 +65,7 @@ self.addEventListener("fetch", (event) => {
       return await fetch(req);
     } catch (e) {
       if (req.mode === "navigate") {
-        const accueil = await cache.match("/");
+        const accueil = await cache.match(BASE + "/");
         if (accueil) return accueil;
       }
       throw e;
