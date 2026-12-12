@@ -3,19 +3,26 @@ import { type LevelUpDB, REGLAGES, TABLES, maintenantIso } from "./db";
 import {
   DaySchema,
   DomainSchema,
+  EquipmentSchema,
   FavoriteSchema,
   GoalSchema,
+  HabitLogSchema,
+  HabitSchema,
+  JournalEntrySchema,
+  ProgrammeSchema,
   QuoteSchema,
   SettingSchema,
   StepSchema,
   TombstoneSchema,
+  WorkoutSchema,
+  XpEventSchema,
 } from "./schemas";
 
 /**
  * Sauvegarde : export de TOUTES les données dans un fichier JSON lisible,
  * et import qui vérifie le fichier avant de remplacer quoi que ce soit.
  */
-export const FORMAT_SAUVEGARDE = 1;
+export const FORMAT_SAUVEGARDE = 2;
 
 export const SauvegardeSchema = z.object({
   app: z.literal("level-up-2027"),
@@ -30,6 +37,14 @@ export const SauvegardeSchema = z.object({
     quotes: z.array(QuoteSchema),
     favorites: z.array(FavoriteSchema),
     tombstones: z.array(TombstoneSchema).default([]),
+    // Phase 2 (absent des sauvegardes de format 1)
+    xpEvents: z.array(XpEventSchema).default([]),
+    habits: z.array(HabitSchema).default([]),
+    habitLogs: z.array(HabitLogSchema).default([]),
+    equipment: z.array(EquipmentSchema).default([]),
+    programmes: z.array(ProgrammeSchema).default([]),
+    workouts: z.array(WorkoutSchema).default([]),
+    journal: z.array(JournalEntrySchema).default([]),
   }),
 });
 export type Sauvegarde = z.infer<typeof SauvegardeSchema>;
@@ -76,6 +91,9 @@ export function lireSauvegarde(texte: string): ResultatLecture {
       journées: d.days.length,
       "phrases perso": d.quotes.length,
       favoris: d.favorites.length,
+      habitudes: d.habits.length,
+      séances: d.workouts.length,
+      "gains d'XP": d.xpEvents.length,
     },
   };
 }

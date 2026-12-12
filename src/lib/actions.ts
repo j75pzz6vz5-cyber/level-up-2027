@@ -1,4 +1,7 @@
 import { cleJour } from "./dates";
+import { progressionObjectif } from "./goals";
+import { annulerXp, gagnerXp, tablesXp } from "./xp-actions";
+import { domaineXpDeObjectif } from "./xp";
 import { type LevelUpDB, maintenantIso, nouvelId } from "./db";
 import {
   type BilanSoir,
@@ -44,8 +47,23 @@ export async function modifierObjectif(
   if (!actuel) throw new Error("Objectif introuvable");
   const goal = GoalSchema.parse({ ...actuel, ...champs, updatedAt: maintenantIso(now) });
   if (goal.echeance < goal.dateDebut) throw new Error("L'échéance doit être après la date de début.");
-  await db.goals.put(goal);
+  await db.transaction("rw", [db.goals, db.steps, ...tablesXp(db)], async () => {
+    await db.goals.put(goal);
+    await syncXpObjectif(db, goal, now);
+  });
   return goal;
+}
+
+/** +XP « objectif important atteint » (importance ≥ 2), retirée si l'objectif n'est plus atteint. */
+async function syncXpObjectif(db: LevelUpDB, goal: Goal, now: Date) {
+  const steps = await db.steps.where("goalId").equals(goal.id).toArray();
+  const p = progressionObjectif(goal, steps);
+  const atteint = goal.statut === "atteint" || (goal.type === "quantitatif" && p !== null && p >= 1);
+  if (atteint && goal.importance >= 2 && goal.statut !== "abandonne") {
+    await gagnerXp(db, { type: "objectif_important", sourceId: goal.id, domaine: domaineXpDeObjectif(goal.domainId), libelle: goal.titre }, now);
+  } else {
+    await annulerXp(db, "objectif_important", goal.id, now);
+  }
 }
 
 /** Supprime un objectif ET ses étapes. */
@@ -70,10 +88,19 @@ export async function ajouterEtape(db: LevelUpDB, goalId: string, titre: string,
 }
 
 export async function basculerEtape(db: LevelUpDB, id: string, now = new Date()) {
-  const s = await db.steps.get(id);
-  if (!s) return;
-  const fait = !s.fait;
-  await db.steps.put({ ...s, fait, faitLe: fait ? maintenantIso(now) : null, updatedAt: maintenantIso(now) });
+  await db.transaction("rw", [db.steps, db.goals, ...tablesXp(db)], async () => {
+    const s = await db.steps.get(id);
+    if (!s) return;
+    const fait = !s.fait;
+    await db.steps.put({ ...s, fait, faitLe: fait ? maintenantIso(now) : null, updatedAt: maintenantIso(now) });
+    const goal = await db.goals.get(s.goalId);
+    if (fait) {
+      await gagnerXp(db, { type: "etape", sourceId: s.id, domaine: domaineXpDeObjectif(goal?.domainId ?? ""), libelle: s.titre }, now);
+    } else {
+      await annulerXp(db, "etape", s.id, now);
+    }
+    if (goal) await syncXpObjectif(db, goal, now);
+  });
 }
 
 export async function renommerEtape(db: LevelUpDB, id: string, titre: string, now = new Date()) {
@@ -83,8 +110,9 @@ export async function renommerEtape(db: LevelUpDB, id: string, titre: string, no
 }
 
 export async function supprimerEtape(db: LevelUpDB, id: string, now = new Date()) {
-  await db.transaction("rw", db.steps, db.tombstones, async () => {
+  await db.transaction("rw", [db.steps, db.tombstones, ...tablesXp(db)], async () => {
     await db.steps.delete(id);
+    await annulerXp(db, "etape", id, now);
     await tombe(db, "steps", id, now);
   });
 }

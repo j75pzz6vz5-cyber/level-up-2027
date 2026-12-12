@@ -3,17 +3,22 @@
 Ton assistant personnel de progression : Mon Jour, objectifs, rituels, et bientôt sport, finances, habitudes, XP…
 Application web installable (PWA), **gratuite**, qui marche **sans internet** : tes données restent sur ton appareil.
 
-## État : Phase 1 (fondations)
+## En ligne
+
+**https://j75pzz6vz5-cyber.github.io/level-up-2027/** — mise à jour automatiquement à chaque modification (GitHub Pages, gratuit).
+Sur iPhone : ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
+
+## État : Phase 2 (XP, sport, habitudes)
 
 | Fonctionne | Pas encore |
 |---|---|
-| Mon Jour : date, compteur avant / pendant / après 2027, anneau de progression | Séances, habitudes, missions, événements (phase 2) |
-| Phrase du jour (52 phrases, 8 thèmes), favoris, phrases perso | XP, niveaux, badges (phase 2) |
-| Rituel du matin (3 priorités) et du soir (bilan, humeur) | Finances, achats, style (phase 3) |
-| Objectifs : 4 domaines préchargés, modifiables, étapes, progression, rythme | Assistant vocal (phase 4) |
-| Alertes et suggestions calculées sur tes vraies données | Synchro iPhone ↔ PC (Supabase gratuit, à venir) |
-| Journal de tes bilans | Mise en ligne (nécessaire pour installer sur iPhone) |
-| Export / import de sauvegarde JSON, mode hors ligne | |
+| Mon Jour : compteur 2027, phrase du jour, priorités, séance du jour, habitudes, missions, prochains événements | Finances, achats, style (phase 3) |
+| Objectifs : 4 domaines préchargés, étapes, progression, rythme | Assistant vocal (phase 4) |
+| XP : journal des gains, anti-doublon, plafonds par jour, barème réglable, niveaux par domaine, badges | Business ClairetNet'Eco43 (phase 5) |
+| Sport : matériel activable, 40 exercices, générateur de programme, suivi série par série, conseils de progression | Illustrations des exercices |
+| Course et activités, plan trail 15 km progressif | Synchro iPhone ↔ PC (Supabase gratuit) |
+| Habitudes (jour de repos ≠ échec, séries), planning de la semaine, journal libre | |
+| Sauvegarde JSON, mode hors ligne | |
 
 ## Lancer l'app sur ton ordinateur (pas à pas)
 

@@ -16,6 +16,7 @@ import {
 import { useAnneeCible, useApp } from "@/components/app-provider";
 import { Anneau, BarreProgression, Bouton, Card, Chargement, EtatVide, Panneau, Pastille, cx } from "@/components/ui";
 import { BilanSoirForm } from "@/components/bilan-soir";
+import { MonJourPhase2 } from "@/components/mon-jour-phase2";
 import { basculerFavori, basculerPriorite, demarrerJournee } from "@/lib/actions";
 import { alertes, suggestions, type Message } from "@/lib/coach";
 import { ajouterJours, cleJour, dateLongue } from "@/lib/dates";
@@ -123,6 +124,8 @@ export default function MonJour() {
         <CarteProgression progression={progression} goals={goals} steps={steps} domaines={domaines} />
       </div>
 
+      <MonJourPhase2 now={maintenant} jour={jour ?? null} />
+
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
         <Card titre="Alertes">
           <ListeMessages messages={listeAlertes} vide="Aucune alerte. Tout est sous contrôle." />
@@ -154,21 +157,6 @@ export default function MonJour() {
             </Bouton>
           </div>
         )}
-      </Card>
-
-      <Card titre="Bientôt dans Mon Jour">
-        <ul className="grid gap-2 text-sm sm:grid-cols-2">
-          {[
-            ["Mes séances sportives", 2],
-            ["Mes habitudes", 2],
-            ["Missions quotidiennes et XP", 2],
-            ["Prochains événements", 2],
-          ].map(([t, p]) => (
-            <li key={t} className="flex items-center justify-between rounded-xl border border-dashed border-line px-3 py-2.5 text-muted">
-              {t} <Pastille>Phase {p}</Pastille>
-            </li>
-          ))}
-        </ul>
       </Card>
 
       <PanneauMatin

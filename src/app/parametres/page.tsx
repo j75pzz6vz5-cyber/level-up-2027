@@ -12,6 +12,9 @@ import { useCitationsPerso, useFavoris, useReglage } from "@/lib/hooks";
 import { CITATIONS_INTEGREES, LIBELLE_CATEGORIE, citationsDepuisPerso } from "@/lib/quotes";
 import { CATEGORIES_CITATION, type CategorieCitation } from "@/lib/schemas";
 import { compteurAnnee } from "@/lib/year";
+import { enregistrerBareme } from "@/lib/actions-sport";
+import { BAREME_DEFAUT, type Bareme, fusionnerBareme } from "@/lib/xp";
+import { TYPES_XP } from "@/lib/schemas";
 
 export default function Parametres() {
   return (
@@ -29,6 +32,7 @@ export default function Parametres() {
         </div>
       </div>
       <SectionCitations />
+      <SectionBareme />
     </div>
   );
 }
@@ -274,6 +278,65 @@ function SectionCitations() {
           )}
         </div>
       </div>
+    </Card>
+  );
+}
+
+function SectionBareme() {
+  const perso = useReglage<Partial<Bareme>>(REGLAGES.bareme);
+  if (!perso) return <Card titre="Barème d'XP"><Chargement /></Card>;
+  return <FormBareme key={JSON.stringify(perso.valeur)} initial={fusionnerBareme(perso.valeur)} />;
+}
+
+function FormBareme({ initial }: { initial: Bareme }) {
+  const [v, setV] = useState(() => Object.fromEntries(TYPES_XP.map((t) => [t, { xp: String(initial[t].xp), plafond: initial[t].plafondJour === null ? "" : String(initial[t].plafondJour) }])));
+  const [ok, setOk] = useState(false);
+  const enregistrer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res: Record<string, { xp: number; plafondJour: number | null }> = {};
+    for (const t of TYPES_XP) {
+      const xp = Math.max(0, Math.round(Number(v[t].xp) || 0));
+      const pl = v[t].plafond.trim() === "" ? null : Math.max(0, Math.round(Number(v[t].plafond) || 0));
+      res[t] = { xp, plafondJour: pl };
+    }
+    await enregistrerBareme(getDb(), res);
+    setOk(true);
+  };
+  const entree = "min-h-10 w-20 rounded-lg border border-line bg-surface px-2 text-right text-base sm:text-sm";
+  return (
+    <Card titre="Barème d'XP">
+      <form onSubmit={enregistrer} className="flex flex-col gap-3">
+        <p className="text-sm text-muted">Change les valeurs si tu veux. L&apos;XP déjà gagnée ne change pas. Plafond = nombre de gains maximum par jour (vide = sans limite).</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[320px] text-sm">
+            <thead>
+              <tr className="text-xs text-muted">
+                <th className="py-1 text-left font-normal">Action</th>
+                <th className="py-1 text-right font-normal">XP</th>
+                <th className="py-1 text-right font-normal">Plafond/jour</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TYPES_XP.map((t) => (
+                <tr key={t} className="border-t border-line">
+                  <td className="py-1.5 pr-2">{BAREME_DEFAUT[t].libelle}</td>
+                  <td className="py-1.5 text-right">
+                    <input aria-label={`XP : ${BAREME_DEFAUT[t].libelle}`} inputMode="numeric" className={entree} value={v[t].xp} onChange={(e) => { setOk(false); setV({ ...v, [t]: { ...v[t], xp: e.target.value } }); }} />
+                  </td>
+                  <td className="py-1.5 pl-2 text-right">
+                    <input aria-label={`Plafond : ${BAREME_DEFAUT[t].libelle}`} inputMode="numeric" className={entree} value={v[t].plafond} onChange={(e) => { setOk(false); setV({ ...v, [t]: { ...v[t], plafond: e.target.value } }); }} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Bouton type="submit" variante="primaire">Enregistrer le barème</Bouton>
+          <Bouton onClick={async () => { await enregistrerBareme(getDb(), {}); setOk(true); }}>Valeurs par défaut</Bouton>
+          {ok && <span className="text-sm text-success" role="status">Barème enregistré.</span>}
+        </div>
+      </form>
     </Card>
   );
 }

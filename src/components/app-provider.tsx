@@ -3,6 +3,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { REGLAGES, getDb, lireReglage } from "@/lib/db";
 import { initialiserDonnees } from "@/lib/seed";
+import { initialiserPhase2 } from "@/lib/actions-sport";
 import { avecBase } from "@/lib/base-path";
 import { useLiveQuery } from "dexie-react-hooks";
 
@@ -31,6 +32,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const db = getDb();
         await db.open();
         await initialiserDonnees(db, new Date());
+        await initialiserPhase2(db, new Date());
         if (!annule) setEtat("pret");
       } catch (e) {
         console.error(e);

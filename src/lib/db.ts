@@ -1,5 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { Day, Domain, Favorite, Goal, Quote, Setting, Step, Tombstone } from "./schemas";
+import type {
+  Day, Domain, Equipment, Favorite, Goal, Habit, HabitLog, JournalEntry, Programme, Quote, Setting, Step, Tombstone, Workout, XpEvent,
+} from "./schemas";
 
 /**
  * Base de données locale UNIQUE (IndexedDB via Dexie), partagée par tous les modules.
@@ -17,6 +19,13 @@ export class LevelUpDB extends Dexie {
   quotes!: EntityTable<Quote, "id">;
   favorites!: EntityTable<Favorite, "quoteId">;
   tombstones!: EntityTable<Tombstone, "id">;
+  xpEvents!: EntityTable<XpEvent, "id">;
+  habits!: EntityTable<Habit, "id">;
+  habitLogs!: EntityTable<HabitLog, "id">;
+  equipment!: EntityTable<Equipment, "id">;
+  programmes!: EntityTable<Programme, "id">;
+  workouts!: EntityTable<Workout, "id">;
+  journal!: EntityTable<JournalEntry, "id">;
 
   constructor(nom = "level-up-2027") {
     super(nom);
@@ -29,6 +38,16 @@ export class LevelUpDB extends Dexie {
       quotes: "id, categorie",
       favorites: "quoteId",
       tombstones: "id, table",
+    });
+    // Phase 2 : XP, habitudes, sport, journal libre.
+    this.version(2).stores({
+      xpEvents: "id, type, domaine, jour, statut",
+      habits: "id, ordre",
+      habitLogs: "id, habitId, date",
+      equipment: "id",
+      programmes: "id",
+      workouts: "id, date, type, statut",
+      journal: "id, date",
     });
   }
 }
@@ -43,6 +62,13 @@ export const TABLES = [
   "quotes",
   "favorites",
   "tombstones",
+  "xpEvents",
+  "habits",
+  "habitLogs",
+  "equipment",
+  "programmes",
+  "workouts",
+  "journal",
 ] as const;
 export type NomTable = (typeof TABLES)[number];
 
@@ -77,4 +103,6 @@ export const REGLAGES = {
   anneeCible: "anneeCible",
   initialiseLe: "initialiseLe",
   dernierExport: "dernierExport",
+  bareme: "bareme",
+  phase2InitialiseLe: "phase2InitialiseLe",
 } as const;

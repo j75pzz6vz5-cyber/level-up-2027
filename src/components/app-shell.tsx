@@ -86,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   >
                     <Icone className={cx("size-4.5", on ? "text-primary-light" : "")} />
                     <span className="flex-1">{e.nom}</span>
-                    {e.phase > 1 && <span className="text-[10px] text-subtle">Phase {e.phase}</span>}
+                    {!e.pret && <span className="text-[10px] text-subtle">Phase {e.phase}</span>}
                   </Link>
                 </li>
               );
@@ -182,7 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span className="flex items-center gap-2 text-sm font-medium">
                     <Icone className="size-4 text-primary-light" /> {e.nom}
                   </span>
-                  {e.phase > 1 && <span className="text-[11px] text-subtle">Arrive en phase {e.phase}</span>}
+                  {!e.pret && <span className="text-[11px] text-subtle">Arrive en phase {e.phase}</span>}
                 </Link>
               </li>
             );

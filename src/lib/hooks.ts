@@ -36,3 +36,37 @@ export function useCitationsPerso() {
 export function useFavoris() {
   return useLiveQuery(async () => new Set((await getDb().favorites.toArray()).map((f) => f.quoteId)), []);
 }
+
+// ── Phase 2 ──────────────────────────────────────────────────────────────────
+
+export function useXpEvents() {
+  return useLiveQuery(() => getDb().xpEvents.toArray(), []);
+}
+
+export function useHabitudes() {
+  return useLiveQuery(() => getDb().habits.orderBy("ordre").toArray(), []);
+}
+
+export function useHabitLogs() {
+  return useLiveQuery(() => getDb().habitLogs.toArray(), []);
+}
+
+export function useMateriel() {
+  return useLiveQuery(() => getDb().equipment.toArray(), []);
+}
+
+export function useProgramme() {
+  return useLiveQuery(async () => ({ p: (await getDb().programmes.filter((x) => x.actif).first()) ?? null }), []);
+}
+
+export function useSeances() {
+  return useLiveQuery(() => getDb().workouts.orderBy("date").reverse().toArray(), []);
+}
+
+export function useNotesJournal() {
+  return useLiveQuery(() => getDb().journal.orderBy("date").reverse().toArray(), []);
+}
+
+export function useJours() {
+  return useLiveQuery(() => getDb().days.toArray(), []);
+}
